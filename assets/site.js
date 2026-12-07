@@ -99,7 +99,7 @@
   }
   function dataTable(host, head, rows) {
     var d = H('details', { class: 'data' }, host);
-    H('summary', {}, d, 'Show the values as a table');
+    H('summary', {}, d, 'Table');
     var sc = H('div', { class: 'data-scroll' }, d), t = H('table', {}, sc);
     var tr = H('tr', {}, H('thead', {}, t));
     head.forEach(function (h) { H('th', { scope: 'col' }, tr, h); });
@@ -399,7 +399,7 @@
     var x = function (v) { return m.l + pw * (v - c.x[0]) / (c.x[1] - c.x[0]); };
     var y = function (v) { return m.t + ph * (1 - (v - c.y[0]) / (c.y[1] - c.y[0])); };
     S('rect', { class: 'bandfill', x: x(c.x[0]), y: m.t, width: x(1) - x(c.x[0]), height: ph, rx: 3 }, svg);
-    T(svg, x(c.x[0]) + 8, m.t + 14, 'fewer tool calls than the reference', { class: 't-muted' });
+    T(svg, x(c.x[0]) + 8, m.t + 14, 'fewer tool calls', { class: 't-muted' });
     c.yticks.forEach(function (t) {
       S('line', { class: t === 0 ? 'zeroline' : 'gridline', x1: m.l, x2: W - m.r, y1: y(t), y2: y(t) }, svg);
       T(svg, m.l - 6, y(t) + 3.5, tick(t), { 'text-anchor': 'end' });
@@ -408,7 +408,6 @@
     S('line', { class: 'axisline', x1: x(1), x2: x(1), y1: m.t, y2: m.t + ph }, svg);
     T(svg, m.l + pw / 2, Hh - 6, c.xLabel, { 'text-anchor': 'middle', class: 't-muted' });
     mark(svg, 'plus', x(1), y(0), 5, INK, {});
-    T(svg, x(1) + 9, y(0) - 8, 'reference recipe', { class: 't-muted' });
     c.pts.forEach(function (p, i) {
       var px = x(p.x), py = y(p.y);
       mark(svg, p.shape, px, py, 5.2, INK, { hollow: p.hollow });
@@ -626,11 +625,11 @@
         var wrap = H('div', { class: 'panels cols-2' }, plot);
         var a = H('div', {}, wrap), b = H('div', {}, wrap);
         var hh = b.offsetLeft === a.offsetLeft ? 164 : 200;   // one above the other: keep each short
-        H('div', { class: 'panel-title' }, a, 'By input size');
+        H('div', { class: 'panel-title' }, a, 'Crops cut from the 7,680-px original');
         lineChart(a, { aria: 'Accuracy by input size with every crop cut from the original.', cats: s.sizes, series: left,
           y: [35, 78], ticks: [40, 50, 60, 70], xLabel: 'Input long side (px)', height: hh,
           title: function (c) { return 'Input ' + c + ' px · accuracy'; } });
-        H('div', { class: 'panel-title' }, b, 'By crop source, 512-px input');
+        H('div', { class: 'panel-title' }, b, '512-px input');
         lineChart(b, { aria: 'Accuracy at a 512-pixel input by the size of the image the crop is cut from.', cats: s.sources, series: right,
           y: [35, 78], ticks: [40, 50, 60, 70], xLabel: 'Crop source long side (px)', height: hh,
           refs: [{ value: s.acc_by_source.CoF_off, name: 'CoF, tool disabled', color: FW.CoF.color, dash: '2 4' }],
@@ -664,7 +663,7 @@
       render: function (plot) {
         if (plot.firstChild) return;
         var t = H('table', { class: 'meter-table' }, plot), hr = H('tr', {}, H('thead', {}, t));
-        ['Framework', 'Questions with a tool call', 'Of those, already correct without the tool (same model)', '(untuned base model)'].forEach(function (h) { H('th', { scope: 'col' }, hr, h); });
+        ['Framework', 'Tool questions', 'Already correct, same model', 'Already correct, base model'].forEach(function (h) { H('th', { scope: 'col' }, hr, h); });
         var tb = H('tbody', {}, t);
         D.unnecessary.forEach(function (u) {
           var tr = H('tr', {}, tb), td = H('td', {}, tr);
@@ -820,8 +819,7 @@
     // what the crop tile holds
     var show = state.step === 'focus' ? state.variant : (OFF[state.step] ? 'none' : 'crop');
     $$('.crop-tile .v', flow).forEach(function (v) { v.classList.toggle('is-on', v.classList.contains('v-' + show)); });
-    $('.v-none', flow).textContent = state.step === 'referring' ? 'no image returned' : 'tool not called';
-    $('#crop-cap').textContent = state.step === 'focus' ? 'returned: ' + VARIANT[state.variant]
+    $('#crop-cap').textContent = state.step === 'focus' ? VARIANT[state.variant]
       : (show === 'none' ? ' ' : 'crop C');
     // selection marks
     $$('.hot').forEach(function (e) {
@@ -835,31 +833,30 @@
     drawLink();
   }
 
-  // the arrow from the selected component down to the card that it updates
-  var link = $('#lab-link'), linkSvg = $('#link-svg'), linkLabel = $('#link-label'), linkKey = '';
+  // the fan that spreads from the selected component down to the card that it updates
+  var link = $('#lab-link'), linkSvg = $('#link-svg'), linkKey = '';
   function drawLink() {
     var L = link.getBoundingClientRect();
     if (!L.width) return;
     var act = $('.node.is-active, .chip.is-active', flow), F = flow.getBoundingClientRect(), C = card.getBoundingClientRect();
-    var a = act ? act.getBoundingClientRect() : F;
-    var xa = clamp((a.left + a.right) / 2, F.left + 24, F.right - 24) - L.left;
-    var xc = clamp(xa, C.left - L.left + 40, C.right - L.left - 40), H = L.height, ym = Math.round(H * 0.36);
-    var key = [state.step, Math.round(xa), Math.round(xc), Math.round(H)].join('|');
+    var a = act ? act.getBoundingClientRect() : F, H = L.height;
+    // its top edge is as wide as the component, or as the whole pipeline when nothing is ablated
+    var t0 = clamp(a.left, F.left + 14, F.right - 14) - L.left, t1 = clamp(a.right, F.left + 14, F.right - 14) - L.left;
+    if (t1 - t0 < 130) { var tm = (t0 + t1) / 2; t0 = tm - 65; t1 = tm + 65; }   // a chip is narrow
+    var b0 = C.left - L.left, b1 = C.right - L.left;
+    var key = [act ? state.step : '', t0, t1, b0, b1, H].map(function (v) { return typeof v === 'number' ? Math.round(v) : v; }).join('|');
     if (key === linkKey) return;   // redrawn, and so replayed, only when the selection or the layout changes
     linkKey = key;
-    var s = 13, bent = Math.abs(xa - xc) > 1;
-    var pts = bent ? [[xa, 0], [xa, ym], [xc, ym], [xc, H - s + 4]] : [[xa, 0], [xa, H - s + 4]];
     linkSvg.setAttribute('viewBox', '0 0 ' + L.width + ' ' + H);
     linkSvg.textContent = '';
-    S('path', { class: 'link-wire', pathLength: 1, d: pts.map(function (p, i) { return (i ? 'L' : 'M') + p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join('') }, linkSvg);
-    S('path', { class: 'link-head', d: 'M' + xc + ',' + (H - 1) + 'L' + (xc - 7) + ',' + (H - s - 1) + 'L' + (xc + 7) + ',' + (H - s - 1) + 'Z' }, linkSvg);
-    S('circle', { class: 'link-dot', cx: xa, cy: 0, r: 4.5 }, linkSvg);
+    var grad = S('linearGradient', { id: 'fan-grad', x1: 0, y1: 0, x2: 0, y2: 1 }, S('defs', {}, linkSvg));
+    S('stop', { class: 'fan-a', offset: 0 }, grad);
+    S('stop', { class: 'fan-b', offset: 1 }, grad);
+    var k = H * 0.58, n = function (v) { return v.toFixed(1); };
+    S('path', { class: 'fan', fill: 'url(#fan-grad)', d: 'M' + n(t0) + ',0L' + n(t1) + ',0C' + n(t1) + ',' + n(k) + ' ' + n(b1) + ',' + n(H - k) + ' ' + n(b1) + ',' + n(H) +
+      'L' + n(b0) + ',' + n(H) + 'C' + n(b0) + ',' + n(H - k) + ' ' + n(t0) + ',' + n(k) + ' ' + n(t0) + ',0Z' }, linkSvg);
+    S('line', { class: 'fan-edge', x1: t0 + 2, x2: t1 - 2, y1: 0, y2: 0 }, linkSvg);
     link.classList.toggle('is-on', !!act);
-    linkLabel.textContent = act ? 'updates the results below' : 'point at a step: it updates the results below';
-    var left = xc + 16 + linkLabel.offsetWidth > L.width;
-    linkLabel.classList.toggle('is-left', left);
-    linkLabel.style.left = (xc + (left ? -16 : 16)) + 'px';
-    linkLabel.style.top = (bent ? (ym + H) / 2 + 2 : H / 2) + 'px';
   }
   function select(step, variant) {
     var changed = step !== state.step;

@@ -3,10 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light only">
 <title>Demystifying Thinking With Images</title>
-<meta name="description" content="Which components of Thinking With Images drive its gains? Test-time ablations, retraining and direct changes of resolution across four frameworks and thirteen benchmarks.">
+<meta name="description" content="Which components of Thinking With Images drive its observed performance improvements?">
 <meta property="og:title" content="Demystifying Thinking With Images">
-<meta property="og:description" content="Take one step of Thinking With Images apart and see what each component contributes, at test time and in training.">
+<meta property="og:description" content="Which components of Thinking With Images drive its observed performance improvements?">
 <meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2312161c'/%3E%3Cpath d='M8 13V8h5M19 8h5v5M24 19v5h-5M13 24H8v-5' fill='none' stroke='%23ff7a3d' stroke-width='2.4' stroke-linecap='square'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -24,16 +25,16 @@
     <a href="#training">Training</a>
     <a href="#resolution">Resolution</a>
     <a href="#efficiency">Efficiency</a>
-    <a href="#cite">Cite</a>
+    <a href="#cite">BibTeX</a>
   </nav>
 </header>
 
 <main id="top">
 
 <!-- ================================================================ hero -->
+<!-- The wording of this page is the wording of the paper (shared/nat/*.tex). -->
 <section class="hero">
   <div class="wrap">
-    <p class="eyebrow">Preprint · 2026</p>
     <h1>Demystifying Thinking <span class="boxed">With Images<span class="boxed-tag" aria-hidden="true">bbox_2d</span></span></h1>
 
     <ol class="authors" aria-label="Authors">
@@ -49,31 +50,22 @@
       <span><sup>1</sup>Georgia Institute of Technology</span>
       <span><sup>2</sup>University of California, San Diego</span>
       <span><sup>3</sup>University of Southern California</span>
-      <span><sup>4</sup>ByteDance Inc.</span>
+      <span><sup>4</sup>Independent Researcher</span>
       <span><sup>5</sup>Northwestern University</span>
     </p>
 
     <div class="hero-grid">
       <div class="lead">
-        <p>Thinking With Images (TWI) lets a vision-language model ground a region, focus on it through a cropped view, and refer to that view in later reasoning. Trained with supervised fine-tuning or reinforcement learning, it improves accuracy on many benchmarks. Which of its components does the work?</p>
-        <p>We ablate each component at test time, during SFT and during RL, across four frameworks (Thyme SFT, DeepEyes, Chain-of-Focus and HART), on thirteen benchmarks and on a set of images evaluated at controlled resolutions.</p>
-        <p class="thesis">The findings recast TWI as a learned resolution-allocation strategy rather than a general reasoning scaffold.</p>
-        <div class="actions">
-          <!-- Replace the two placeholders with links once the paper and code are public:
-               <a class="btn" href="https://arxiv.org/abs/XXXX.XXXXX">Paper</a> -->
-          <span class="btn is-pending" aria-disabled="true">Paper <small>link coming soon</small></span>
-          <a class="btn" href="#pipeline">Explore the pipeline</a>
-          <a class="btn btn-quiet" href="#cite">BibTeX</a>
-        </div>
+        <p class="question">Which components of Thinking With Images drive its observed performance improvements?</p>
+        <p>We demystify TWI by systematically ablating each of its components at test time, during SFT and during RL across four representative frameworks (Thyme SFT, DeepEyes, Chain-of-Focus and HART), on thirteen benchmarks and on a set of images evaluated at controlled resolutions.</p>
       </div>
-      <dl class="scope" aria-label="Scope of the study">
-        <div><dt>Frameworks</dt><dd>Thyme SFT · DeepEyes · Chain-of-Focus · HART</dd></div>
-        <div><dt>Base model</dt><dd>Qwen2.5-VL-7B</dd></div>
-        <div><dt>Benchmarks</dt><dd>13: four high-resolution, nine general</dd></div>
-        <div><dt>Ablation conditions</dt><dd>7, from the full pipeline to direct VQA</dd></div>
-        <div><dt>Applied</dt><dd>at test time, during SFT, during RL</dd></div>
-        <div><dt>Controlled resolution</dt><dd>2,105 questions at 256 to 7,680 px</dd></div>
-      </dl>
+      <p class="thesis">Together, these findings recast TWI as a learned resolution-allocation strategy rather than a general reasoning scaffold.</p>
+    </div>
+    <div class="actions">
+      <!-- Replace the placeholder with a link once the paper is public:
+           <a class="btn" href="https://arxiv.org/abs/XXXX.XXXXX">Paper</a> -->
+      <span class="btn is-pending" aria-disabled="true">Paper <small>coming soon</small></span>
+      <a class="btn btn-quiet" href="#cite">BibTeX</a>
     </div>
   </div>
 </section>
@@ -82,9 +74,8 @@
 <section class="band" id="pipeline">
   <div class="wrap">
     <div class="sec-head">
-      <p class="eyebrow">One step of Thinking With Images</p>
-      <h2>Take the pipeline apart</h2>
-      <p class="sec-intro">A TWI step has three components. Point at one, or at a row of the table of conditions, to see what happens to accuracy when it is removed or replaced. Click to keep a selection while you read the charts.</p>
+      <h2>One step of Thinking With Images</h2>
+      <p class="sec-intro">Hover a component or an ablation condition; click to keep it.</p>
     </div>
 
     <div class="lab" id="lab">
@@ -101,7 +92,7 @@
               <img class="img-low" src="assets/input_256.jpg" width="171" height="256" alt="">
               <span class="bbox" aria-hidden="true"><i>b</i></span>
             </div>
-            <span class="state-note note-input">shown at 256 px</span>
+            <span class="state-note note-input">256-px input</span>
           </div>
 
           <div class="n-question" id="n-question">
@@ -111,12 +102,12 @@
 
           <div class="node n-ground hot" data-step="grounding" tabindex="0" role="button" aria-controls="card"
                aria-label="Step 1, grounding. Show what happens when it is removed.">
-            <div class="node-head"><span class="num">1</span><span class="node-name">Grounding</span><span class="node-note">the model outputs a box <i>b</i></span></div>
+            <div class="node-head"><span class="num">1</span><span class="node-name">Grounding</span><span class="node-note">the model outputs a bounding box</span></div>
             <div class="io">
               <span class="tok">&lt;think&gt;</span> To determine…, I need to recognize the text. Yet it is not clearly visible. <span class="tok">&lt;/think&gt;</span>
               <span class="io-call"><span class="tok">&lt;tool_call&gt;</span> {"bbox_2d": [62, 1262, 322, 1462]} <span class="tok">&lt;/tool_call&gt;</span></span>
             </div>
-            <span class="state-note note-ground">removed · direct VQA</span>
+            <span class="state-note note-ground">removed</span>
           </div>
 
           <button type="button" class="chip c-call hot" id="chip-call" data-step="call" aria-controls="card">tool call?</button>
@@ -124,47 +115,46 @@
           <div class="node n-focus hot" data-step="focus" tabindex="0" role="button" aria-controls="card"
                aria-label="Step 2, focus. Show what happens when the crop is replaced by another image.">
             <div class="node-head"><span class="num">2</span><span class="node-name">Focus</span></div>
-            <p class="node-note">the tool cuts <i>b</i> from the image and resizes it</p>
+            <p class="node-note">the tool crops and resizes this region</p>
             <div class="crop-tile" id="crop-tile">
               <img class="v v-crop" src="assets/crop.jpg" width="520" height="400" alt="The crop: a panel titled Autons whose small text is now legible.">
               <img class="v v-whole" src="assets/input.jpg" width="534" height="800" alt="">
               <div class="v v-blackout"><span class="bo"><img src="assets/crop.jpg" alt=""></span></div>
               <div class="v v-black"></div>
-              <div class="v v-none">no image returned</div>
+              <div class="v v-none">no image</div>
             </div>
             <span class="crop-cap" id="crop-cap">crop C</span>
           </div>
 
           <div class="node n-refer hot" data-step="referring" tabindex="0" role="button" aria-controls="card"
                aria-label="Step 3, referring. Show what happens when no image is returned.">
-            <div class="node-head"><span class="num">3</span><span class="node-name">Referring</span><span class="node-note">the model reasons over the crop</span></div>
+            <div class="node-head"><span class="num">3</span><span class="node-name">Referring</span><span class="node-note">the model receives the crop</span></div>
             <div class="io io-think"><span class="tok">&lt;think&gt;</span> This reveals the text in detail. <span class="tok">&lt;/think&gt;</span></div>
             <div class="io io-answer" id="n-answer"><span class="tok">&lt;answer&gt;</span> Nestene Consciousness <span class="tok">&lt;/answer&gt;</span></div>
-            <span class="state-note note-refer">removed · no image comes back</span>
+            <span class="state-note note-refer">removed</span>
           </div>
 
-          <button type="button" class="chip c-loop hot" id="chip-loop" data-step="rounds" aria-controls="card"><span aria-hidden="true">↺</span> <span class="hide-s">multiple </span>rounds</button>
-          <span class="wire-label" id="lab-direct">direct VQA: one pass</span>
+          <button type="button" class="chip c-loop hot" id="chip-loop" data-step="rounds" aria-controls="card"><span aria-hidden="true">↺</span> multi-round</button>
+          <span class="wire-label" id="lab-direct">direct VQA</span>
         </div>
 
-      <!-- an arrow from the selected component to the results it updates -->
+      <!-- a fan from the selected component to the results that it updates -->
       <div class="lab-link" id="lab-link" aria-hidden="true">
         <svg id="link-svg"></svg>
-        <span class="link-label" id="link-label">updates the results below</span>
       </div>
 
       <div class="lab-row">
         <!-- ------------------------------------- the seven conditions -->
         <div class="ladder-wrap">
           <table class="ladder" id="ladder">
-            <caption>The seven ablation conditions, from the full pipeline to direct VQA</caption>
+            <caption>Ablation conditions</caption>
             <thead>
               <tr>
-                <th scope="col" class="l-name">Condition</th>
+                <th scope="col" class="l-name"><span class="sr-only">Condition</span></th>
                 <th scope="col"><span class="num sm">1</span><span class="l-word">Grounding</span></th>
                 <th scope="col"><span class="num sm">2</span><span class="l-word">Focus</span></th>
                 <th scope="col"><span class="num sm">3</span><span class="l-word">Referring</span></th>
-                <th scope="col" class="l-rounds"><span class="l-word">Multiple rounds</span></th>
+                <th scope="col" class="l-rounds"><span class="l-word">Multi-round</span></th>
               </tr>
             </thead>
             <tbody>
@@ -184,94 +174,83 @@
       <aside class="card" id="card" aria-live="polite" aria-label="Results for the selected component">
         <div class="card-bar">
           <span class="card-state" id="card-state">Full TWI</span>
-          <button type="button" class="pin" id="pin" hidden>Release selection</button>
+          <button type="button" class="pin" id="pin" hidden>Release</button>
         </div>
 
         <!-- overview -->
         <article class="pane" data-pane="overview">
           <div class="pane-head">
-            <p class="pane-kicker">All three components kept</p>
-            <h3>The full pipeline against direct VQA</h3>
-            <p>Before removing anything, compare the whole pipeline with single-pass question answering. Averaged over three frameworks, direct VQA is <b data-v="levels.general_direct_minus_full"></b> more accurate than the full TWI pipeline on the nine general benchmarks. The pipeline is ahead only on the four high-resolution benchmarks, by <b data-v="levels.hires_direct_minus_full" data-f="apct"></b>.</p>
+            <h3>On general benchmarks, TWI provides no accuracy gain on average.</h3>
+            <p>On the nine general benchmarks, direct VQA is <b data-v="levels.general_direct_minus_full"></b> more accurate than the full pipeline when averaged over the three frameworks. The full pipeline is better only on the four high-resolution benchmarks, where it exceeds direct VQA by <b data-v="levels.hires_direct_minus_full" data-f="apct"></b> on average.</p>
           </div>
           <div class="pane-figs one">
             <div class="fig-cell">
               <div class="fig">
-                <h4>Mean accuracy at test time</h4>
+                <h4>Mean accuracy of direct VQA and the full TWI pipeline at test time</h4>
                 <div class="chart" data-chart="levels"></div>
               </div>
             </div>
           </div>
-          <p class="pane-take"><span>Finding</span> On general benchmarks a trained model is on average at least as accurate without TWI.</p>
         </article>
 
         <!-- input -->
         <article class="pane" data-pane="input" hidden>
           <div class="pane-head has-aside">
             <div class="pane-text">
-              <p class="pane-kicker">Input image · resolution reduced</p>
-              <h3>How much detail must the input retain?</h3>
-              <p>Grounding selects its region from the input image, a copy resized to the pixel budget of the model. We serve the same 8K images at five sizes, so that only resolution changes.</p>
+              <h3>The gain from the tool depends on the input size.</h3>
+              <p>How much detail must the input image retain for the model to locate the evidence?</p>
             </div>
             <div class="strip">
-              <figure><img src="assets/region_256.jpg" width="520" height="400" alt="The region at a 256-px input: an unreadable blur."><figcaption>region at a 256-px input</figcaption></figure>
-              <figure><img src="assets/region_1024.jpg" width="520" height="400" alt="The region at a 1,024-px input: the heading is readable, the small text is not."><figcaption>at a 1,024-px input</figcaption></figure>
-              <figure><img src="assets/crop.jpg" width="520" height="400" alt="The region cut from the original: all text is readable."><figcaption>cut from the original</figcaption></figure>
+              <figure><img src="assets/region_256.jpg" width="520" height="400" alt="The region at a 256-px input: an unreadable blur."><figcaption>256-px input</figcaption></figure>
+              <figure><img src="assets/region_1024.jpg" width="520" height="400" alt="The region at a 1,024-px input: the heading is readable, the small text is not."><figcaption>1,024-px input</figcaption></figure>
+              <figure><img src="assets/crop.jpg" width="520" height="400" alt="The region cut from the original: all text is readable."><figcaption>original</figcaption></figure>
             </div>
           </div>
           <div class="pane-figs">
             <div class="fig-cell">
               <div class="fig">
-                <h4>Gain from the tool, by input size</h4>
-                <p class="fig-sub">Full pipeline minus the same model with the tool disabled, on 151 target-search questions of HRBench8K. Dashed: every crop cut from the 7,680-px original.</p>
+                <h4>Gain of the full pipeline over the same checkpoint with the tool disabled</h4>
                 <div class="chart" data-chart="sweepGain"></div>
               </div>
-              <p>Thyme SFT and CoF gain <b data-v="sweep.gain_thyme_cof_small"></b> on average at 256 and 512 px and <b data-v="sweep.gain_thyme_cof_large"></b> from 1,024 px upward.</p>
+              <p>Thyme SFT and CoF gain almost nothing from the tool at 256 and 512 px (<b data-v="sweep.gain_thyme_cof_small"></b> on average) and gain clearly from 1,024 px upward (<b data-v="sweep.gain_thyme_cof_large"></b>).</p>
             </div>
             <div class="fig-cell">
               <div class="fig">
-                <h4>Accuracy when the crop carries detail the input lacks</h4>
-                <p class="fig-sub">First panel: every crop cut from the 7,680-px original. Second panel: input fixed at 512 px, crop cut from a copy of the image at the given size.</p>
+                <h4>A crop from the original narrows the resolution gap but does not close it.</h4>
                 <div class="chart" data-chart="sweepAcc"></div>
               </div>
             </div>
           </div>
-          <p class="pane-take"><span>Finding</span> A full-resolution crop narrows the gap left by a reduced input but does not close it.</p>
         </article>
 
         <!-- grounding -->
         <article class="pane" data-pane="grounding" hidden>
           <div class="pane-head">
-            <p class="pane-kicker"><span class="num sm">1</span> Grounding · removed</p>
-            <h3>Grounding alone keeps most of the gain</h3>
-            <p>Removing grounding removes the whole step, which leaves direct VQA. Putting grounding back, with no image returned, already recovers most of what the full pipeline adds on high-resolution benchmarks.</p>
+            <h3>The exception is the high-resolution benchmarks.</h3>
+            <p>Grounding alone retains most of the advantage of the full pipeline over direct VQA on these benchmarks, <b data-v="retained.Thyme.grounding_only_gain"></b> of <b data-v="retained.Thyme.full_gain"></b> for Thyme SFT and all of it for DeepEyes.</p>
           </div>
           <div class="pane-figs">
             <div class="fig-cell">
               <div class="fig">
-                <h4>Gain over direct VQA on high-resolution benchmarks, at test time</h4>
+                <h4>Gain over direct VQA on the high-resolution benchmarks at test time</h4>
                 <div class="chart" data-chart="retained"></div>
               </div>
-              <p>For Thyme SFT, grounding only retains <b data-v="retained.Thyme.grounding_only_gain"></b> of <b data-v="retained.Thyme.full_gain"></b>. For DeepEyes it retains all of it.</p>
             </div>
             <div class="fig-cell">
               <div class="fig">
-                <h4>Retrained with the full pipeline, relative to a direct-VQA retrain</h4>
-                <p class="fig-sub">Each framework is retrained with its released recipe. The direct-VQA retrain never uses the tool and lies at zero.</p>
+                <h4>Full-pipeline retrain relative to the direct-VQA retrain of the same framework</h4>
                 <div class="chart" data-chart="groundTrain"></div>
               </div>
             </div>
           </div>
-          <p class="pane-take"><span>Finding</span> The full pipeline is better only on high-resolution images, at test time and after retraining.</p>
         </article>
 
         <!-- focus -->
         <article class="pane" data-pane="focus" hidden>
           <div class="pane-head has-aside">
             <div class="pane-text">
-              <p class="pane-kicker"><span class="num sm">2</span> Focus · replaced</p>
-              <h3>A trained model does not need to see its crop</h3>
-              <p>Focus decides what the returned image contains. We keep the tool call and return another image in place of the crop.</p>
+              <h3>A trained model does not need to see its crop.</h3>
+              <p>Does the crop help because its source contains detail that the input image lacks, or would any returned image serve as well?</p>
             </div>
             <div class="variants" role="group" aria-label="Image returned in place of the crop">
               <button type="button" class="variant" data-variant="whole" aria-pressed="true"><span class="vt vt-whole"><img src="assets/input.jpg" alt=""></span>whole image</button>
@@ -282,93 +261,83 @@
           <div class="pane-figs">
             <div class="fig-cell">
               <div class="fig">
-                <h4>Accuracy lost when the crop is replaced at test time</h4>
-                <p class="fig-sub">Thirteen benchmarks ordered by mean image area. Whole image for Thyme SFT and DeepEyes, black image for CoF.</p>
+                <h4>Accuracy lost when focus is replaced at test time</h4>
+                <p class="fig-sub">Replacing focus returns the whole image for Thyme SFT and DeepEyes, or a black image for CoF.</p>
                 <div class="chart" data-chart="stagesSwap"></div>
               </div>
               <p>Averaged over frameworks, no replacement changes accuracy by more than <b data-v="replacements.largest_mean_change"></b> on either group of benchmarks.</p>
             </div>
             <div class="fig-cell">
               <div class="fig">
-                <h4>The same replacement, at test time and in training</h4>
-                <p class="fig-sub">Change in accuracy against the full pipeline. Each dot is one replacement; the diamond is the direct-VQA retrain.</p>
+                <h4>Replacing focus costs more in training than at test time.</h4>
                 <div class="chart" data-chart="timing"></div>
               </div>
-              <p>On high-resolution benchmarks a replacement changes accuracy by <b data-v="timing.hires.test_mean" data-f="spct"></b> on average in a trained model and by <b data-v="timing.hires.train_mean" data-f="spct"></b> when applied from the first training step.</p>
+              <p>On the high-resolution benchmarks a replacement changes accuracy by <b data-v="timing.hires.test_mean" data-f="spct"></b> on average when it is applied to a trained model and by <b data-v="timing.hires.train_mean" data-f="spct"></b> when it is applied from the first training step.</p>
             </div>
           </div>
-          <p class="pane-take"><span>Finding</span> Replacing focus costs more in training than in a trained model.</p>
         </article>
 
         <!-- referring -->
         <article class="pane" data-pane="referring" hidden>
           <div class="pane-head">
-            <p class="pane-kicker"><span class="num sm">3</span> Referring · removed</p>
-            <h3>No image comes back, and little changes</h3>
-            <p>Referring decides whether an image is returned at all. Under grounding only, the model states its box and receives nothing.</p>
+            <h3>Removing referring lowers accuracy only on high-resolution benchmarks.</h3>
+            <p>Grounding only keeps grounding but removes focus and referring. The model states the region but receives no image.</p>
           </div>
           <div class="pane-figs">
             <div class="fig-cell">
               <div class="fig">
-                <h4>Accuracy lost when no image is returned, at test time</h4>
-                <p class="fig-sub">Thirteen benchmarks ordered by mean image area.</p>
+                <h4>Accuracy lost when referring is removed at test time</h4>
                 <div class="chart" data-chart="stagesGround"></div>
               </div>
-              <p>On general benchmarks accuracy is <b data-v="replacements.ground.general.mean"></b> higher with no image returned. On high-resolution benchmarks it falls by <b data-v="replacements.ground.hires.mean" data-f="apct"></b> on average: Thyme SFT loses <b data-v="replacements.ground.hires.by_framework.Thyme" data-f="apct"></b>, and the effect on DeepEyes is insignificant.</p>
+              <p>On the general benchmarks, accuracy is <b data-v="replacements.ground.general.mean"></b> higher on average when no image is returned. On the high-resolution benchmarks, returning no image reduces accuracy by <b data-v="replacements.ground.hires.mean" data-f="apct"></b> on average, and by <b data-v="replacements.ground.hires.by_framework.Thyme" data-f="apct"></b> for Thyme SFT.</p>
             </div>
             <div class="fig-cell">
               <div class="fig">
-                <h4>Retrained with grounding only, on high-resolution benchmarks</h4>
-                <p class="fig-sub">Relative to the direct-VQA retrain of the same framework.</p>
+                <h4>Grounding-only retrain relative to the direct-VQA retrain, on the high-resolution benchmarks</h4>
                 <div class="chart" data-chart="referTrain"></div>
               </div>
             </div>
           </div>
-          <p class="pane-take"><span>Finding</span> Removing referring lowers accuracy only on high-resolution benchmarks, mainly for Thyme SFT.</p>
         </article>
 
         <!-- rounds -->
         <article class="pane" data-pane="rounds" hidden>
           <div class="pane-head">
-            <p class="pane-kicker">Multiple rounds · kept alone</p>
-            <h3>Extra rounds are not the source of the gain</h3>
-            <p>After referring, the model answers or begins another step, and every step adds a round of test-time computation. This condition removes all three components but lets the model reason over further rounds without the tool.</p>
+            <h3>The advantage on large images does not come from additional rounds of reasoning.</h3>
+            <p>Further rounds of reasoning without the tool raise accuracy over direct VQA by less than 1.00% for DeepEyes and CoF.</p>
           </div>
           <div class="pane-figs one">
             <div class="fig-cell">
               <div class="fig">
-                <h4>Mean accuracy at test time</h4>
+                <h4>Mean accuracy of direct VQA, multi-round reasoning without the tool, and the full TWI pipeline at test time</h4>
                 <div class="chart" data-chart="rounds"></div>
               </div>
             </div>
           </div>
-          <p class="pane-take"><span>Finding</span> Further rounds without the tool raise accuracy over direct VQA by less than 1.00% for DeepEyes and CoF.</p>
         </article>
 
         <!-- call -->
         <article class="pane" data-pane="call" hidden>
           <div class="pane-head">
-            <p class="pane-kicker">Tool call · when is it made?</p>
-            <h3>Most calls are made where they are not needed</h3>
+            <h3>Most tool calls are made on questions that do not need them.</h3>
             <p>A tool call is unnecessary when the question is already answered correctly without the tool.</p>
           </div>
           <div class="pane-figs">
             <div class="fig-cell">
               <div class="fig">
-                <h4>Tool calls on questions already answered correctly</h4>
+                <h4>Tool calls on questions that are already answered correctly without the tool</h4>
                 <div class="chart" data-chart="unnecessary"></div>
               </div>
               <p>For Thyme SFT, the tool turns <b data-v="unn.Thyme.fixed"></b> of its tool questions from wrong to right and <b data-v="unn.Thyme.broke"></b> from right to wrong.</p>
             </div>
             <div class="fig-cell">
               <div class="fig">
-                <h4>CoF calls the tool less as the input gets larger</h4>
-                <p class="fig-sub">Share of questions with a tool call, on four benchmarks of the controlled-resolution set. DeepEyes calls the tool on nearly every question at every size.</p>
+                <h4>Percentage of questions on which CoF calls the tool</h4>
                 <div class="chart" data-chart="callRate"></div>
               </div>
+              <p>CoF calls the tool less often as the input gets larger, and DeepEyes calls it on nearly every question at every input size.</p>
             </div>
           </div>
-          <p class="pane-take"><span>Finding</span> Most tool calls are made on questions that the model answers correctly without the tool.</p>
         </article>
       </aside>
       </div>
@@ -380,15 +349,14 @@
 <section class="band band-plain" id="findings">
   <div class="wrap">
     <div class="sec-head">
-      <p class="eyebrow">Summary</p>
-      <h2>Five findings narrow the scope of TWI</h2>
+      <h2>Our findings narrow the scope of this paradigm.</h2>
     </div>
     <ol class="findings">
-      <li><span class="f-n">i</span><div><h3>A trained model needs little of the pipeline</h3><p>On general benchmarks a trained model is on average at least as accurate without TWI. On high-resolution images it retains most of the gain from grounding alone, without depending on the content of its crop.</p></div></li>
-      <li><span class="f-n">ii</span><div><h3>A sharp crop does not compensate for a coarse input</h3><p>TWI benefits from an input image detailed enough to localise the evidence. A full-resolution crop narrows the gap left by a low-resolution input but does not close it.</p></div></li>
-      <li><span class="f-n">iii</span><div><h3>The role of the crop is established during training</h3><p>Retraining without the crop keeps only part of the gain on high-resolution benchmarks, and replacing the crop costs more in training than in a trained model.</p></div></li>
-      <li><span class="f-n">iv</span><div><h3>Super-resolution does not help TWI in particular</h3><p>Upscaling the input helps a base model without the tool at least as much, and a plain resize is as effective as a super-resolution model.</p></div></li>
-      <li><span class="f-n">v</span><div><h3>Current models call the tool regardless of need</h3><p>Most calls are made on questions that the model already answers correctly. Training the model to call the tool only where the input lacks detail reduces tool calls with little or no loss of accuracy.</p></div></li>
+      <li><span class="f-n">i</span><p>On general benchmarks a trained model is on average at least as accurate without TWI, and on high-resolution images it retains most of the gain from grounding alone, without depending on the content of its crop.</p></li>
+      <li><span class="f-n">ii</span><p>A high-resolution crop does not compensate for a low-resolution input, suggesting that TWI benefits from an input image detailed enough to localise the evidence.</p></li>
+      <li><span class="f-n">iii</span><p>The role of the crop is established during training. Retraining without the crop keeps only part of the gain on high-resolution benchmarks, and replacing the crop costs more in training than in a trained model.</p></li>
+      <li><span class="f-n">iv</span><p>Super-resolution does not help TWI in particular. Upscaling the input helps a base model without the tool at least as much, and a plain resize is as effective as a super-resolution model.</p></li>
+      <li><span class="f-n">v</span><p>Current models call the tool regardless of need, with most calls made on questions that they already answer correctly.</p></li>
     </ol>
   </div>
 </section>
@@ -397,28 +365,26 @@
 <section class="band" id="training">
   <div class="wrap">
     <div class="sec-head">
-      <p class="eyebrow">Training-time analysis</p>
-      <h2>What the crop teaches during training</h2>
-      <p class="sec-intro">Each framework is retrained with its released recipe once per condition, from the first training step. The charts show every retrain relative to the direct-VQA retrain of the same framework, which never uses the tool.</p>
+      <h2>Training-Time Analysis</h2>
     </div>
     <div class="split split-stack">
       <div class="fig fig-wide">
-        <h4>Accuracy of retrained variants relative to the direct-VQA retrain, on thirteen benchmarks</h4>
-        <p class="fig-sub">Focus replaced is the mean over the three replacements. Grounding only is trained for Thyme SFT and DeepEyes. The shaded sector holds the four high-resolution benchmarks.</p>
+        <h4>Accuracy of retrained variants relative to the direct-VQA retrain of the same framework, on thirteen benchmarks</h4>
+        <p class="fig-sub">Focus replaced is the mean over the replacements trained for the framework, and grounding only is trained for Thyme SFT and DeepEyes.</p>
         <div class="chart" data-chart="radars"></div>
       </div>
       <div class="notes">
         <div class="note">
-          <h3>Retraining without the crop keeps only part of the gain</h3>
-          <p>On high-resolution benchmarks, averaged over the three frameworks, the full pipeline is <b data-v="training.hires_mean.full"></b> above the direct-VQA retrain, the focus-replaced retrains <b data-v="training.hires_mean.swap"></b> and the grounding-only retrains <b data-v="training.hires_mean.ground"></b>.</p>
+          <h3>Retraining without the crop keeps only part of the gain.</h3>
+          <p>On the high-resolution benchmarks, averaged over the three frameworks, the full pipeline is <b data-v="training.hires_mean.full"></b> above the direct-VQA retrain, the focus-replaced retrains <b data-v="training.hires_mean.swap"></b> and the grounding-only retrains <b data-v="training.hires_mean.ground"></b>.</p>
         </div>
         <div class="note">
-          <h3>The conditions differ only on large images</h3>
-          <p>On general benchmarks every variant, the full pipeline included, is on average below the direct-VQA retrain (<b data-v="training.general_mean.full" data-f="spct"></b>, <b data-v="training.general_mean.swap" data-f="spct"></b> and <b data-v="training.general_mean.ground" data-f="spct"></b>).</p>
+          <h3>The high-resolution benchmarks are especially affected.</h3>
+          <p>On the general benchmarks every variant, including the full pipeline, is on average below the direct-VQA retrain (<b data-v="training.general_mean.full" data-f="spct"></b>, <b data-v="training.general_mean.swap" data-f="spct"></b> and <b data-v="training.general_mean.ground" data-f="spct"></b>).</p>
         </div>
         <div class="note">
-          <h3>SFT already learns where to ground</h3>
-          <p>On V*Bench the released CoF SFT checkpoint overlaps the annotated target with a mean IoU of <b data-v="cof_grounding.0.mean_iou" data-f="iou"></b> and the RL checkpoint with <b data-v="cof_grounding.1.mean_iou" data-f="iou"></b>. Shuffled boxes score below 0.01. On average, RL changes grounding little after SFT.</p>
+          <h3>Grounding after SFT is similar to grounding after RL.</h3>
+          <p>The released CoF SFT checkpoint overlaps the target with a mean IoU of <b data-v="cof_grounding.0.mean_iou" data-f="iou"></b>, and the released CoF RL checkpoint with <b data-v="cof_grounding.1.mean_iou" data-f="iou"></b>.</p>
         </div>
       </div>
     </div>
@@ -429,27 +395,21 @@
 <section class="band band-plain" id="resolution">
   <div class="wrap">
     <div class="sec-head">
-      <p class="eyebrow">Direct manipulation of the resolution</p>
-      <h2>If the crop supplies resolution, supply it another way</h2>
-      <p class="sec-intro">On V*Bench every image is first reduced to a long side of 256, 512 or 1,024 px and then upscaled 4×, either at the input image or only at the returned crops. Results are averages over the three sizes.</p>
+      <h2>Direct Manipulation of the Resolution</h2>
     </div>
     <div class="split">
       <div class="fig fig-wide">
-        <h4>Accuracy gain from 4× upscaling on V*Bench</h4>
-        <p class="fig-sub">Two TWI models and the base model without a tool. For CoF the input treatment also upscales the crops.</p>
+        <h4>Effect of 4× upscaling on V*Bench, averaged over three input sizes</h4>
+        <p class="fig-sub">Accuracy gain from upscaling the returned crops or the input image, for two TWI models and for the base model without a tool. For CoF the input treatment also upscales the crops.</p>
         <div class="chart" data-chart="sr"></div>
       </div>
       <div class="notes">
         <div class="note">
-          <h3>Upscaling the crop does not help</h3>
-          <p>It changes accuracy by <b data-v="srg.DeepEyes.crop" data-f="spct"></b> for DeepEyes and by <b data-v="srg.CoF.crop" data-f="spct"></b> for CoF.</p>
+          <h3>Super-resolution does not help TWI.</h3>
+          <p>Upscaling the crops lowers accuracy by <b data-v="srg.DeepEyes.crop" data-f="apct"></b> for DeepEyes and by <b data-v="srg.CoF.crop" data-f="apct"></b> for CoF. Upscaling the input image improves DeepEyes by <b data-v="srg.DeepEyes.input"></b> and CoF by <b data-v="srg.CoF.input"></b>, but it improves the base model without a tool by <b data-v="srg.Base.input"></b>, more than either TWI model.</p>
         </div>
         <div class="note">
-          <h3>Upscaling the input helps the base model at least as much</h3>
-          <p>DeepEyes gains <b data-v="srg.DeepEyes.input"></b> and CoF <b data-v="srg.CoF.input"></b>, but the base model without a tool gains <b data-v="srg.Base.input"></b>. A bicubic resize does as well as the super-resolution model, so the gain is an effect of the number of input pixels.</p>
-        </div>
-        <div class="note">
-          <h3>It does not recover full resolution</h3>
+          <h3>Upscaling does not recover the accuracy achieved with full-resolution input.</h3>
           <p>DeepEyes reaches <b data-v="srba.DeepEyes.after"></b> on the upscaled input, compared with <b data-v="sr.full_resolution_twi"></b> at full resolution.</p>
         </div>
       </div>
@@ -461,31 +421,30 @@
 <section class="band" id="efficiency">
   <div class="wrap">
     <div class="sec-head">
-      <p class="eyebrow">Efficiency of TWI</p>
-      <h2>Train the model to call the tool only where it helps</h2>
-      <p class="sec-intro">Each tool call adds a round and an image to the context. Reducing the input image during training makes the crop the only way to obtain the evidence, so the question is which training questions should receive a reduced input.</p>
+      <h2>Efficiency of TWI</h2>
+      <p class="sec-intro">Each tool call adds a round and an image to the context, so TWI is efficient only when the tool is called on the questions that need it.</p>
     </div>
     <div class="split">
       <div class="fig fig-wide">
         <h4>Tool use and accuracy at each level of control</h4>
-        <p class="fig-sub">Each model is placed against its own reference recipe on the same questions: the original Thyme SFT recipe, or the HART recipe that forces a tool call on every question.</p>
+        <p class="fig-sub">Change in accuracy against tool use, both relative to the reference recipe on the same questions.</p>
         <div class="chart" data-chart="selective"></div>
         <h4 class="h4-gap">Grounding accuracy of the Thyme SFT runs on V*Bench</h4>
-        <p class="fig-sub">Share of questions whose first crop covers the annotated target, or contains its centre.</p>
+        <p class="fig-sub">Percentage of questions whose first crop covers the annotated target or contains its centre.</p>
         <div class="chart" data-chart="selGround"></div>
       </div>
       <div class="notes">
         <div class="note">
-          <h3>Reduced input for every question makes tool use worse</h3>
-          <p>Thyme SFT then makes <b data-v="selective.thyme.All-reduced.calls" data-f="x"></b> tool calls per question instead of <b data-v="selective.thyme.Baseline.calls" data-f="x"></b>, and its first crop covers the target in <b data-v="selective.grounding.All-reduced.cover"></b> of questions, compared with <b data-v="selective.grounding.Baseline.cover"></b>.</p>
+          <h3>Reducing the input of every question teaches tool use, but in an inefficient way.</h3>
+          <p>The model makes <b data-v="selective.thyme.All-reduced.calls" data-f="x"></b> tool calls per question instead of <b data-v="selective.thyme.Baseline.calls" data-f="x"></b>, and its first crop covers the annotated target in <b data-v="selective.grounding.All-reduced.cover"></b> of the questions with a crop, compared with <b data-v="selective.grounding.Baseline.cover"></b> for the original recipe.</p>
         </div>
         <div class="note">
-          <h3>Reduced input for tool questions only keeps accuracy with fewer calls</h3>
-          <p><b data-v="selective.thyme.Reduced-tool.calls" data-f="x"></b> calls per question instead of <b data-v="selective.thyme.Baseline.calls" data-f="x"></b>, at an accuracy of <b data-v="selective.thyme.Reduced-tool.acc"></b> compared with <b data-v="selective.thyme.Baseline.acc"></b> pooled over eight benchmarks. Pairing each tool question with a direct answer saves the most calls.</p>
+          <h3>Reducing the input only for tool questions makes tool calls more efficient with a small change in accuracy.</h3>
+          <p>Thyme SFT makes <b data-v="selective.thyme.Reduced-tool.calls" data-f="x"></b> tool calls per question instead of <b data-v="selective.thyme.Baseline.calls" data-f="x"></b>, at an accuracy of <b data-v="selective.thyme.Reduced-tool.acc"></b> compared with <b data-v="selective.thyme.Baseline.acc"></b> pooled over eight benchmarks.</p>
         </div>
         <div class="note">
-          <h3>Under RL, an optional tool call is more accurate with about half the calls</h3>
-          <p>In the HART setting, the model with an optional call uses the tool on <b data-v="selective.hart.optional_rate"></b> of questions and answers <b data-v="selective.hart.optional_acc"></b> correctly. The recipe that forces a call uses it on <b data-v="selective.hart.forced_rate"></b> and answers <b data-v="selective.hart.forced_acc"></b> correctly.</p>
+          <h3>Under RL, an optional tool call is more accurate with about half the calls.</h3>
+          <p>It uses the tool on <b data-v="selective.hart.optional_rate"></b> of the questions and answers <b data-v="selective.hart.optional_acc"></b> of them correctly, whereas the HART recipe uses it on <b data-v="selective.hart.forced_rate"></b> and answers <b data-v="selective.hart.forced_acc"></b> correctly.</p>
         </div>
       </div>
     </div>
@@ -496,7 +455,6 @@
 <section class="band band-plain" id="cite">
   <div class="wrap">
     <div class="sec-head">
-      <p class="eyebrow">Citation</p>
       <h2>BibTeX</h2>
     </div>
     <div class="bib">
@@ -513,13 +471,6 @@
 </section>
 
 </main>
-
-<footer class="foot">
-  <div class="wrap">
-    <p>Every number and chart on this page is generated from the result workbook of the paper. Accuracies are percentages; differences are differences of percentages.</p>
-    <p>Frameworks studied: Thyme, DeepEyes, Chain-of-Focus and HART, in their Qwen2.5-VL-7B versions. The example image is the one used in Figure 1 of the paper.</p>
-  </div>
-</footer>
 
 <noscript><p class="noscript">The charts and the interactive pipeline on this page need JavaScript.</p></noscript>
 
