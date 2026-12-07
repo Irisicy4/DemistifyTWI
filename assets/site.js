@@ -392,7 +392,7 @@
 
   // ---------------------------------------------------- labelled scatter
   function scatter(host, c) {
-    var W = Math.max(host.clientWidth, 240), Hh = c.height || 260, narrow = W < 460;
+    var W = Math.max(host.clientWidth, 200), Hh = c.height || 260, narrow = W < (c.narrowAt || 460);
     var m = { l: 44, r: 14, t: 12, b: 42 };
     var svg = S('svg', { width: W, height: Hh, viewBox: '0 0 ' + W + ' ' + Hh, role: 'img', 'aria-label': c.aria }, host);
     var pw = W - m.l - m.r, ph = Hh - m.t - m.b;
@@ -408,6 +408,10 @@
     S('line', { class: 'axisline', x1: x(1), x2: x(1), y1: m.t, y2: m.t + ph }, svg);
     T(svg, m.l + pw / 2, Hh - 6, c.xLabel, { 'text-anchor': 'middle', class: 't-muted' });
     mark(svg, 'plus', x(1), y(0), 5, INK, {});
+    // the reference is named, so that a point above it is read as better than that recipe and nothing more
+    c.ref.forEach(function (ln, k) {
+      T(svg, x(1) + 9, y(0) - 9 - (c.ref.length - 1 - k) * 13, ln, { class: k ? 't-muted' : 't-strong' });
+    });
     c.pts.forEach(function (p, i) {
       var px = x(p.x), py = y(p.y);
       mark(svg, p.shape, px, py, 5.2, INK, { hollow: p.hollow });
@@ -422,9 +426,9 @@
     var ix = indexed(svg, c.pts.length, function (i) { return { x: x(c.pts[i].x), y: y(c.pts[i].y) }; }, function (i, cx, cy) {
       var p = c.pts[i];
       tipShow(cx, cy, p.label.replace('\n', ' '), [
-        { name: 'Tool use', value: num(p.x) + '× the reference' },
-        { name: 'Accuracy change', value: spct(p.y) }
-      ], p.framework + ' · ' + p.detail);
+        { name: 'Tool use', value: num(p.x) + '× the ' + c.refName },
+        { name: 'Accuracy against the ' + c.refName, value: spct(p.y) }
+      ], p.detail);
     });
   }
 
@@ -730,22 +734,22 @@
   };
 
   B.selective = function () {
-    var P = D.selective.points;
+    // the Thyme SFT runs only, all against the original recipe of the same framework
+    var P = D.selective.points.filter(function (p) { return p.framework === 'Thyme SFT'; });
     var lay = [
       { label: 'Reduced input:\nall questions', short: 'All questions', dx: 0, dy: 20, anchor: 'middle', shape: 'circle', hollow: true },
-      { label: 'Reduced input:\ntool questions', short: 'Tool questions', dx: 8, dy: -22, anchor: 'end', shape: 'circle' },
-      { label: 'Tool questions,\npaired', short: 'Paired', dx: -2, dy: 21, anchor: 'middle', shape: 'circle' },
-      { label: 'Optional tool call', short: 'Optional call', dx: 12, dy: 4, anchor: 'start', shape: 'square' }
+      { label: 'Reduced input:\ntool questions', short: 'Tool questions', dx: 8, dy: -38, anchor: 'end', shape: 'circle' },
+      { label: 'Tool questions,\npaired', short: 'Paired', dx: -2, dy: 21, anchor: 'middle', shape: 'circle' }
     ];
-    var pts = P.map(function (p, i) { return Object.assign({ x: p.tool_use, y: p.acc_change, framework: p.framework, detail: p.detail }, lay[i]); });
+    var pts = P.map(function (p, i) { return Object.assign({ x: p.tool_use, y: p.acc_change, detail: p.detail }, lay[i]); });
     return {
-      legend: [{ name: 'Thyme SFT run', shape: 'circle', color: INK }, { name: 'RL run, HART setting', shape: 'square', color: INK }, { name: 'Reference recipe', shape: 'plus', color: INK }],
       render: function (plot) {
-        scatter(plot, { aria: 'Tool use relative to the reference against accuracy change for four training recipes.',
-          x: [0, 1.9], y: [-4.4, 9.5], xticks: [0, 0.5, 1, 1.5], yticks: [-4, 0, 4, 8], xLabel: 'Tool use relative to the reference', pts: pts, height: 280 });
+        scatter(plot, { aria: 'Thyme SFT: tool use against accuracy change for three training recipes, both relative to the original recipe.',
+          x: [0, 1.9], y: [-3.3, 3.3], xticks: [0, 0.5, 1, 1.5], yticks: [-2, 0, 2], xLabel: 'Tool use relative to the original recipe',
+          ref: ['Original recipe'], refName: 'original recipe', pts: pts, height: 250 });
       },
-      table: { head: ['Recipe', 'Framework', 'Tool use', 'Accuracy change', 'Detail'],
-        rows: P.map(function (p) { return [p.label, p.framework, num(p.tool_use) + '×', spct(p.acc_change), p.detail]; }) }
+      table: { head: ['Recipe', 'Tool use', 'Accuracy change', 'Tool calls per question'],
+        rows: P.map(function (p) { return [p.label, num(p.tool_use) + '×', spct(p.acc_change), p.detail.replace(' tool calls per question', '')]; }) }
     };
   };
 

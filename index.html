@@ -427,7 +427,7 @@
     <div class="split">
       <div class="fig fig-wide">
         <h4>Tool use and accuracy at each level of control</h4>
-        <p class="fig-sub">Change in accuracy against tool use, both relative to the reference recipe on the same questions.</p>
+        <p class="fig-sub">Change in accuracy against tool use of the Thyme SFT runs, both relative to the original recipe on the same questions.</p>
         <div class="chart" data-chart="selective"></div>
         <h4 class="h4-gap">Grounding accuracy of the Thyme SFT runs on V*Bench</h4>
         <p class="fig-sub">Percentage of questions whose first crop covers the annotated target or contains its centre.</p>
@@ -441,10 +441,6 @@
         <div class="note">
           <h3>Reducing the input only for tool questions makes tool calls more efficient with a small change in accuracy.</h3>
           <p>Thyme SFT makes <b data-v="selective.thyme.Reduced-tool.calls" data-f="x"></b> tool calls per question instead of <b data-v="selective.thyme.Baseline.calls" data-f="x"></b>, at an accuracy of <b data-v="selective.thyme.Reduced-tool.acc"></b> compared with <b data-v="selective.thyme.Baseline.acc"></b> pooled over eight benchmarks.</p>
-        </div>
-        <div class="note">
-          <h3>Under RL, an optional tool call is more accurate with about half the calls.</h3>
-          <p>It uses the tool on <b data-v="selective.hart.optional_rate"></b> of the questions and answers <b data-v="selective.hart.optional_acc"></b> of them correctly, whereas the HART recipe uses it on <b data-v="selective.hart.forced_rate"></b> and answers <b data-v="selective.hart.forced_acc"></b> correctly.</p>
         </div>
       </div>
     </div>
