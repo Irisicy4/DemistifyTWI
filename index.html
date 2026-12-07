@@ -57,7 +57,7 @@
     <div class="hero-grid">
       <div class="lead">
         <p class="question">Which components of Thinking With Images drive its observed performance improvements?</p>
-        <p>We demystify TWI by systematically ablating each of its components at test time, during SFT and during RL across four representative frameworks (Thyme SFT, DeepEyes, Chain-of-Focus and HART), on thirteen benchmarks and on a set of images evaluated at controlled resolutions.</p>
+        <p>We demystify TWI by systematically ablating each of its components at test time, during SFT and during RL across three representative frameworks (Thyme SFT, DeepEyes and Chain-of-Focus), on thirteen benchmarks and on a set of images evaluated at controlled resolutions, and further examine the reduced-input RL recipe of HART.</p>
       </div>
       <p class="thesis">Together, these findings recast TWI as a learned resolution-allocation strategy rather than a general reasoning scaffold.</p>
     </div>
@@ -217,8 +217,10 @@
             <div class="fig-cell">
               <div class="fig">
                 <h4>A crop from the original narrows the resolution gap but does not close it.</h4>
+                <p class="fig-sub">The gap is the long side of the image that the crop is cut from divided by that of the input. CoF is our retrain.</p>
                 <div class="chart" data-chart="sweepAcc"></div>
               </div>
+              <p>Against the same CoF checkpoint with the tool disabled, the tool gains <b data-v="sweep.gain_cof_crops_8k.1k"></b> at 1,024 px, <b data-v="sweep.gain_cof_crops_8k.512"></b> at 512 px and <b data-v="sweep.gain_cof_crops_8k.256"></b> at 256 px. With the crop cut from a 256-px or a 1,024-px copy, its gain at 512 px is only <b data-v="sweep.gain_cof_by_source.256"></b> or <b data-v="sweep.gain_cof_by_source.1k"></b>.</p>
             </div>
           </div>
         </article>
@@ -353,7 +355,7 @@
     </div>
     <ol class="findings">
       <li><span class="f-n">i</span><p>On general benchmarks a trained model is on average at least as accurate without TWI, and on high-resolution images it retains most of the gain from grounding alone, without depending on the content of its crop.</p></li>
-      <li><span class="f-n">ii</span><p>A high-resolution crop does not compensate for a low-resolution input, suggesting that TWI benefits from an input image detailed enough to localise the evidence.</p></li>
+      <li><span class="f-n">ii</span><p>A high-resolution crop does not compensate for a low-resolution input, and the gain from the tool depends on the resolution gap between the input image and the crop.</p></li>
       <li><span class="f-n">iii</span><p>The role of the crop is established during training. Retraining without the crop keeps only part of the gain on high-resolution benchmarks, and replacing the crop costs more in training than in a trained model.</p></li>
       <li><span class="f-n">iv</span><p>Super-resolution does not help TWI in particular. Upscaling the input helps a base model without the tool at least as much, and a plain resize is as effective as a super-resolution model.</p></li>
       <li><span class="f-n">v</span><p>Current models call the tool regardless of need, with most calls made on questions that they already answer correctly.</p></li>
@@ -427,20 +429,24 @@
     <div class="split">
       <div class="fig fig-wide">
         <h4>Tool use and accuracy at each level of control</h4>
-        <p class="fig-sub">Change in accuracy against tool use of the Thyme SFT runs, both relative to the original recipe on the same questions.</p>
+        <p class="fig-sub">Change in accuracy against tool use of the Thyme SFT runs, both relative to the original recipe on the same questions. The dashed line is the call rate of the RL model with an optional tool call relative to the HART recipe.</p>
         <div class="chart" data-chart="selective"></div>
         <h4 class="h4-gap">Grounding accuracy of the Thyme SFT runs on V*Bench</h4>
-        <p class="fig-sub">Percentage of questions whose first crop covers the annotated target or contains its centre.</p>
+        <p class="fig-sub">Percentage of questions whose first crop covers at least 90% of the annotated target or contains its centre.</p>
         <div class="chart" data-chart="selGround"></div>
       </div>
       <div class="notes">
         <div class="note">
           <h3>Reducing the input of every question teaches tool use, but in an inefficient way.</h3>
-          <p>The model makes <b data-v="selective.thyme.All-reduced.calls" data-f="x"></b> tool calls per question instead of <b data-v="selective.thyme.Baseline.calls" data-f="x"></b>, and its first crop covers the annotated target in <b data-v="selective.grounding.All-reduced.cover"></b> of the questions with a crop, compared with <b data-v="selective.grounding.Baseline.cover"></b> for the original recipe.</p>
+          <p>The model makes <b data-v="selective.thyme.All-reduced.calls" data-f="x"></b> tool calls per question instead of <b data-v="selective.thyme.Baseline.calls" data-f="x"></b>, and its first crop contains the centre of the target on V*Bench in <b data-v="selective.grounding.All-reduced.centre"></b> of the questions with a crop, compared with <b data-v="selective.grounding.Baseline.centre"></b> for the original recipe.</p>
         </div>
         <div class="note">
           <h3>Reducing the input only for tool questions makes tool calls more efficient with a small change in accuracy.</h3>
           <p>Thyme SFT makes <b data-v="selective.thyme.Reduced-tool.calls" data-f="x"></b> tool calls per question instead of <b data-v="selective.thyme.Baseline.calls" data-f="x"></b>, at an accuracy of <b data-v="selective.thyme.Reduced-tool.acc"></b> compared with <b data-v="selective.thyme.Baseline.acc"></b> pooled over eight benchmarks.</p>
+        </div>
+        <div class="note">
+          <h3>Under RL, an optional tool call is more accurate with fewer calls.</h3>
+          <p>It uses the tool on <b data-v="selective.hart.optional_rate"></b> of the questions and answers <b data-v="selective.hart.optional_acc"></b> of them correctly, whereas the HART recipe uses it on <b data-v="selective.hart.forced_rate"></b> and answers <b data-v="selective.hart.forced_acc"></b> correctly.</p>
         </div>
       </div>
     </div>

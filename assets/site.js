@@ -393,13 +393,13 @@
   // ---------------------------------------------------- labelled scatter
   function scatter(host, c) {
     var W = Math.max(host.clientWidth, 200), Hh = c.height || 260, narrow = W < (c.narrowAt || 460);
-    var m = { l: 44, r: 14, t: 12, b: 42 };
+    var m = { l: 44, r: 14, t: c.vline ? 24 : 12, b: 42 };
     var svg = S('svg', { width: W, height: Hh, viewBox: '0 0 ' + W + ' ' + Hh, role: 'img', 'aria-label': c.aria }, host);
     var pw = W - m.l - m.r, ph = Hh - m.t - m.b;
     var x = function (v) { return m.l + pw * (v - c.x[0]) / (c.x[1] - c.x[0]); };
     var y = function (v) { return m.t + ph * (1 - (v - c.y[0]) / (c.y[1] - c.y[0])); };
     S('rect', { class: 'bandfill', x: x(c.x[0]), y: m.t, width: x(1) - x(c.x[0]), height: ph, rx: 3 }, svg);
-    T(svg, x(c.x[0]) + 8, m.t + 14, 'fewer tool calls', { class: 't-muted' });
+    T(svg, x(c.x[0]) + 8, m.t + ph - 15, 'fewer tool calls', { class: 't-muted t-halo on-band' });
     c.yticks.forEach(function (t) {
       S('line', { class: t === 0 ? 'zeroline' : 'gridline', x1: m.l, x2: W - m.r, y1: y(t), y2: y(t) }, svg);
       T(svg, m.l - 6, y(t) + 3.5, tick(t), { 'text-anchor': 'end' });
@@ -407,6 +407,10 @@
     c.xticks.forEach(function (t) { T(svg, x(t), Hh - m.b + 16, t + '×', { 'text-anchor': 'middle' }); });
     S('line', { class: 'axisline', x1: x(1), x2: x(1), y1: m.t, y2: m.t + ph }, svg);
     T(svg, m.l + pw / 2, Hh - 6, c.xLabel, { 'text-anchor': 'middle', class: 't-muted' });
+    if (c.vline) {
+      S('line', { class: 'refline', x1: x(c.vline.x), x2: x(c.vline.x), y1: m.t, y2: m.t + ph, 'stroke-dasharray': '5 4' }, svg);
+      T(svg, x(c.vline.x), m.t - 7, c.vline.label, { 'text-anchor': 'middle', class: 't-muted' });
+    }
     mark(svg, 'plus', x(1), y(0), 5, INK, {});
     // the reference is named, so that a point above it is read as better than that recipe and nothing more
     c.ref.forEach(function (ln, k) {
@@ -417,7 +421,8 @@
       mark(svg, p.shape, px, py, 5.2, INK, { hollow: p.hollow });
       var lines = (narrow && p.short ? p.short : p.label).split('\n');
       lines.forEach(function (ln, k) {
-        T(svg, px + p.dx, py + p.dy + k * 13, ln, { 'text-anchor': p.anchor, class: 't-strong' });
+        // a halo in the colour of the background, so that the dashed line runs behind the label
+        T(svg, px + p.dx, py + p.dy + k * 13, ln, { 'text-anchor': p.anchor, class: 't-strong t-halo' + (p.x < 1 ? ' on-band' : '') });
       });
       var hb = S('circle', { class: 'hitbox', cx: px, cy: py, r: 20 }, svg);
       hb.addEventListener('pointermove', function (e) { ix.show(i, e.clientX, e.clientY); });
@@ -604,14 +609,13 @@
 
   B.sweepGain = function () {
     var s = D.sweep;
-    var series = fwSeries(['Thyme', 'DeepEyes', 'CoF'], s.gain).concat([
-      Object.assign({ values: s.gain_mean }, MEAN),
-      { name: 'CoF, crops from the original', color: FW.CoF.color, shape: 'triangle', hollow: true, dash: '5 4', line: true, values: s.gain_cof_crops_8k }]);
+    var series = fwSeries(['Thyme', 'DeepEyes', 'CoF'], s.gain).concat([Object.assign({ values: s.gain_mean }, MEAN)]);
     return {
       legend: series,
       render: function (plot) {
+        H('div', { class: 'panel-title' }, plot, 'Crop from the input, no gap');
         lineChart(plot, { aria: 'Gain from the tool at five input sizes for three frameworks.', cats: s.rungs, series: series,
-          y: [-3, 15], ticks: [0, 5, 10, 15], xLabel: 'Input long side (px)', height: 214, fmt: spct,
+          y: [-3, 12], ticks: [0, 5, 10], xLabel: 'Input long side (px)', height: 214, fmt: spct,
           title: function (c) { return 'Input ' + c + ' px · tool gain'; } });
       },
       table: { head: ['Input (px)'].concat(series.map(function (x) { return x.name; })),
@@ -629,11 +633,11 @@
         var wrap = H('div', { class: 'panels cols-2' }, plot);
         var a = H('div', {}, wrap), b = H('div', {}, wrap);
         var hh = b.offsetLeft === a.offsetLeft ? 164 : 200;   // one above the other: keep each short
-        H('div', { class: 'panel-title' }, a, 'Crops cut from the 7,680-px original');
+        H('div', { class: 'panel-title' }, a, 'Crop from 7,680 px, gap 2–30×');
         lineChart(a, { aria: 'Accuracy by input size with every crop cut from the original.', cats: s.sizes, series: left,
           y: [35, 78], ticks: [40, 50, 60, 70], xLabel: 'Input long side (px)', height: hh,
           title: function (c) { return 'Input ' + c + ' px · accuracy'; } });
-        H('div', { class: 'panel-title' }, b, '512-px input');
+        H('div', { class: 'panel-title' }, b, 'Input at 512 px, gap 0.5–15×');
         lineChart(b, { aria: 'Accuracy at a 512-pixel input by the size of the image the crop is cut from.', cats: s.sources, series: right,
           y: [35, 78], ticks: [40, 50, 60, 70], xLabel: 'Crop source long side (px)', height: hh,
           refs: [{ value: s.acc_by_source.CoF_off, name: 'CoF, tool disabled', color: FW.CoF.color, dash: '2 4' }],
@@ -735,18 +739,19 @@
 
   B.selective = function () {
     // the Thyme SFT runs only, all against the original recipe of the same framework
-    var P = D.selective.points.filter(function (p) { return p.framework === 'Thyme SFT'; });
+    var P = D.selective.points;
     var lay = [
       { label: 'Reduced input:\nall questions', short: 'All questions', dx: 0, dy: 20, anchor: 'middle', shape: 'circle', hollow: true },
-      { label: 'Reduced input:\ntool questions', short: 'Tool questions', dx: 8, dy: -38, anchor: 'end', shape: 'circle' },
+      { label: 'Reduced input:\ntool questions', short: 'Tool questions', dx: -11, dy: -2, anchor: 'end', shape: 'circle' },
       { label: 'Tool questions,\npaired', short: 'Paired', dx: -2, dy: 21, anchor: 'middle', shape: 'circle' }
     ];
     var pts = P.map(function (p, i) { return Object.assign({ x: p.tool_use, y: p.acc_change, detail: p.detail }, lay[i]); });
     return {
       render: function (plot) {
         scatter(plot, { aria: 'Thyme SFT: tool use against accuracy change for three training recipes, both relative to the original recipe.',
-          x: [0, 1.9], y: [-3.3, 3.3], xticks: [0, 0.5, 1, 1.5], yticks: [-2, 0, 2], xLabel: 'Tool use relative to the original recipe',
-          ref: ['Original recipe'], refName: 'original recipe', pts: pts, height: 250 });
+          x: [0, 1.9], y: [-3.2, 1.8], xticks: [0, 0.5, 1, 1.5], yticks: [-3, -2, -1, 0, 1], xLabel: 'Tool use relative to the original recipe',
+          ref: ['Original recipe'], refName: 'original recipe', pts: pts, height: 262,
+          vline: { x: D.selective.rl_call_rate, label: 'Optimal call rate (RL, HART)' } });
       },
       table: { head: ['Recipe', 'Tool use', 'Accuracy change', 'Tool calls per question'],
         rows: P.map(function (p) { return [p.label, num(p.tool_use) + '×', spct(p.acc_change), p.detail.replace(' tool calls per question', '')]; }) }

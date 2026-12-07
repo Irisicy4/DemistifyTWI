@@ -355,14 +355,12 @@ window.TWI_DATA = {
   ],
   "gain_thyme_cof_small": 0.17,
   "gain_thyme_cof_large": 2.98,
-  "gain_cof_crops_8k": [
-   7.28,
-   13.25,
-   11.92,
-   1.99,
-   null
-  ],
-  "gain_cof_from_input_max": 6.62,
+  "gain_cof_crops_8k": {
+   "4k": 1.99,
+   "1k": 11.92,
+   "512": 13.25,
+   "256": 7.28
+  },
   "call_rate": {
    "HRBench8K": [
     82.12,
@@ -442,6 +440,13 @@ window.TWI_DATA = {
     53.64
    ],
    "CoF_off": 40.4
+  },
+  "gain_cof_by_source": {
+   "256": 0.66,
+   "1k": 1.99,
+   "2k": 5.96,
+   "4k": 8.61,
+   "8k": 13.25
   }
  },
  "training": {
@@ -909,9 +914,9 @@ window.TWI_DATA = {
   {
    "key": "DeepEyes",
    "tool_questions": 100.0,
-   "same_model": 74.0,
-   "base_model": 71.6,
-   "prec": 1,
+   "same_model": 73.97,
+   "base_model": 71.13,
+   "prec": 2,
    "fixed": null,
    "broke": null
   },
@@ -947,15 +952,9 @@ window.TWI_DATA = {
     "tool_use": 0.45,
     "acc_change": -1.26,
     "detail": "0.32 against 0.70 tool calls per question"
-   },
-   {
-    "label": "Optional tool call",
-    "framework": "RL, HART setting",
-    "tool_use": 0.55,
-    "acc_change": 7.96,
-    "detail": "tool used on 54.95% against 99.96% of questions"
    }
   ],
+  "rl_call_rate": 0.62,
   "thyme": {
    "Baseline": {
     "acc": 71.5,
@@ -971,10 +970,11 @@ window.TWI_DATA = {
    }
   },
   "hart": {
-   "optional_rate": 54.95,
+   "optional_rate": 61.92,
    "forced_rate": 99.96,
-   "optional_acc": 38.34,
-   "forced_acc": 30.38
+   "optional_acc": 41.74,
+   "forced_acc": 34.98,
+   "acc_change": 6.76
   },
   "grounding": {
    "Baseline": {

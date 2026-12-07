@@ -342,6 +342,9 @@ p.node-note { margin: -2px 0 8px; }
 .gridline { stroke: var(--grid); stroke-width: 1; }
 .axisline { stroke: var(--axis); stroke-width: 1; }
 .zeroline { stroke: var(--ink-2); stroke-width: 1; }
+.refline { stroke: var(--ink-3); stroke-width: 1.25; }
+.plot .t-halo { paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; }
+.plot .t-halo.on-band { stroke: var(--surface-2); }
 .bandfill { fill: var(--surface-2); }
 .crosshair { stroke: var(--ink-3); stroke-width: 1; pointer-events: none; }
 .hitbox { fill: transparent; }
