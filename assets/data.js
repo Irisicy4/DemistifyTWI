@@ -698,7 +698,7 @@ window.TWI_DATA = {
        "v": -0.2
       }
      ],
-     "direct_retrain": -1.02
+     "direct_model": -1.02
     },
     {
      "key": "DeepEyes",
@@ -730,7 +730,7 @@ window.TWI_DATA = {
        "v": -0.66
       }
      ],
-     "direct_retrain": 2.25
+     "direct_model": 2.25
     },
     {
      "key": "CoF",
@@ -762,7 +762,7 @@ window.TWI_DATA = {
        "v": 1.67
       }
      ],
-     "direct_retrain": 2.4
+     "direct_model": 2.4
     }
    ],
    "test_mean": 0.22,
@@ -808,7 +808,7 @@ window.TWI_DATA = {
        "v": 0.23
       }
      ],
-     "direct_retrain": -5.03
+     "direct_model": -5.03
     },
     {
      "key": "DeepEyes",
@@ -840,7 +840,7 @@ window.TWI_DATA = {
        "v": 0.16
       }
      ],
-     "direct_retrain": -1.66
+     "direct_model": -1.66
     },
     {
      "key": "CoF",
@@ -864,7 +864,7 @@ window.TWI_DATA = {
        "v": -1.39
       }
      ],
-     "direct_retrain": -5.31
+     "direct_model": -5.31
     }
    ],
    "test_mean": -0.5,

@@ -588,7 +588,7 @@
             aria: 'Change in accuracy when focus is replaced at test time or in training, ' + g[1] + '.',
             y: [-6.2, 3.2], ticks: [-6, -4, -2, 0, 2], height: stacked ? 156 : 196, tipGroup: g[1],
             groups: D.timing[g[0]].frameworks.map(function (f) {
-              return { label: FW[f.key].name.replace(' SFT', ''), color: FW[f.key].color, diamond: f.direct_retrain,
+              return { label: FW[f.key].name.replace(' SFT', ''), color: FW[f.key].color, diamond: f.direct_model,
                 cols: [{ name: 'Test time', hollow: true, pts: f.test }, { name: 'Training', pts: f.train }] };
             })
           });
@@ -600,7 +600,7 @@
           return [].concat.apply([], D.timing[g[0]].frameworks.map(function (f) {
             return f.test.map(function (p) { return [FW[f.key].name, g[1], 'test time', p.kind, spct(p.v)]; })
               .concat(f.train.map(function (p) { return [FW[f.key].name, g[1], 'training', p.kind, spct(p.v)]; }),
-                [[FW[f.key].name, g[1], 'training', 'direct-VQA model', spct(f.direct_retrain)]]);
+                [[FW[f.key].name, g[1], 'training', 'direct-VQA model', spct(f.direct_model)]]);
           }));
         }))
       }
