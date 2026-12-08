@@ -394,10 +394,12 @@ details.data thead th { font-weight: 500; color: var(--ink-2); }
 .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 7px; }
 
 /* ------------------------------------------------------------ findings */
-.findings { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 0 40px; }
+.findings { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 0 40px; }
 .findings li { display: grid; grid-template-columns: 34px 1fr; gap: 10px; padding: 18px 0; border-top: 1px solid var(--rule); }
 .f-n { font: 500 14px/1.75 var(--font-mono); color: var(--accent-ink); }
 .findings p { font-size: 16px; line-height: 1.55; }
+.findings-last { padding-top: 18px; border-top: 1px solid var(--rule); }
+.findings-last p { margin: 0; font-size: 16px; line-height: 1.55; max-width: 78ch; }
 
 /* --------------------------------------------------------------- split */
 .split { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 40px; align-items: start; }

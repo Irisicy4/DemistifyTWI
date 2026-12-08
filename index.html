@@ -59,7 +59,7 @@
         <p class="question">Which components of Thinking With Images drive its observed performance improvements?</p>
         <p>We demystify TWI by systematically ablating each of its components at test time, during SFT and during RL across three representative frameworks (Thyme SFT, DeepEyes and Chain-of-Focus), on thirteen benchmarks and on a set of images evaluated at controlled resolutions, and further examine the reduced-input RL recipe of HART.</p>
       </div>
-      <p class="thesis">Together, these findings recast TWI as a learned resolution-allocation strategy rather than a general reasoning scaffold.</p>
+      <p class="thesis">Together, these findings recast TWI as a learned resolution gap-filling strategy rather than a general reasoning scaffold.</p>
     </div>
     <div class="actions">
       <!-- Replace the placeholder with a link once the paper is public:
@@ -110,12 +110,12 @@
             <span class="state-note note-ground">removed</span>
           </div>
 
-          <button type="button" class="chip c-call hot" id="chip-call" data-step="call" aria-controls="card">tool call?</button>
+          <button type="button" class="chip c-call hot" id="chip-call" data-step="call" aria-controls="card">grounding?</button>
 
           <div class="node n-focus hot" data-step="focus" tabindex="0" role="button" aria-controls="card"
-               aria-label="Step 2, focus. Show what happens when the crop is replaced by another image.">
+               aria-label="Step 2, focus. Show what happens when focus is replaced.">
             <div class="node-head"><span class="num">2</span><span class="node-name">Focus</span></div>
-            <p class="node-note">the tool crops and resizes this region</p>
+            <p class="node-note">this region is cropped and resized</p>
             <div class="crop-tile" id="crop-tile">
               <img class="v v-crop" src="assets/crop.jpg" width="520" height="400" alt="The crop: a panel titled Autons whose small text is now legible.">
               <img class="v v-whole" src="assets/input.jpg" width="534" height="800" alt="">
@@ -163,7 +163,7 @@
               <tr class="hot" data-step="focus" data-variant="blackout" tabindex="0"><th scope="row">Crop → background blacked out</th><td data-k="1"></td><td data-k="r"></td><td data-k="1"></td><td data-k="1" class="l-rounds"></td></tr>
               <tr class="hot" data-step="focus" data-variant="black" tabindex="0"><th scope="row">Crop → black image</th><td data-k="1"></td><td data-k="r"></td><td data-k="1"></td><td data-k="1" class="l-rounds"></td></tr>
               <tr class="hot" data-step="referring" tabindex="0"><th scope="row">Grounding only</th><td data-k="1"></td><td data-k="0"></td><td data-k="0"></td><td data-k="0" class="l-rounds"></td></tr>
-              <tr class="hot" data-step="rounds" tabindex="0"><th scope="row">VQA + multi-turn re-think, no tool</th><td data-k="0"></td><td data-k="0"></td><td data-k="0"></td><td data-k="1" class="l-rounds"></td></tr>
+              <tr class="hot" data-step="rounds" tabindex="0"><th scope="row">VQA + multi-turn re-think, no TWI</th><td data-k="0"></td><td data-k="0"></td><td data-k="0"></td><td data-k="1" class="l-rounds"></td></tr>
               <tr class="hot" data-step="grounding" tabindex="0"><th scope="row">Direct VQA</th><td data-k="0"></td><td data-k="0"></td><td data-k="0"></td><td data-k="0" class="l-rounds"></td></tr>
             </tbody>
           </table>
@@ -197,7 +197,7 @@
         <article class="pane" data-pane="input" hidden>
           <div class="pane-head has-aside">
             <div class="pane-text">
-              <h3>The gain from the tool depends on the input size.</h3>
+              <h3>The gain from TWI depends on the input size.</h3>
               <p>How much detail must the input image retain for the model to locate the evidence?</p>
             </div>
             <div class="strip">
@@ -209,18 +209,18 @@
           <div class="pane-figs">
             <div class="fig-cell">
               <div class="fig">
-                <h4>Gain of the full pipeline over the same checkpoint with the tool disabled</h4>
+                <h4>Gain of the full TWI pipeline over the same model without TWI</h4>
                 <div class="chart" data-chart="sweepGain"></div>
               </div>
-              <p>Thyme SFT and CoF gain almost nothing from the tool at 256 and 512 px (<b data-v="sweep.gain_thyme_cof_small"></b> on average) and gain clearly from 1,024 px upward (<b data-v="sweep.gain_thyme_cof_large"></b>).</p>
+              <p>Thyme SFT and CoF gain almost nothing from TWI at 256 and 512 px (<b data-v="sweep.gain_thyme_cof_small"></b> on average) and gain clearly from 1,024 px upward (<b data-v="sweep.gain_thyme_cof_large"></b>).</p>
             </div>
             <div class="fig-cell">
               <div class="fig">
-                <h4>A crop from the original narrows the resolution gap but does not close it.</h4>
-                <p class="fig-sub">The gap is the long side of the image that the crop is cut from divided by that of the input. CoF is our retrain.</p>
+                <h4>TWI gains more as the resolution gap widens, given a minimum input resolution for grounding decision.</h4>
+                <p class="fig-sub">We call the image from which focus cuts the region the crop source, and the long side of the crop source divided by that of the input the resolution gap.</p>
                 <div class="chart" data-chart="sweepAcc"></div>
               </div>
-              <p>Against the same CoF checkpoint with the tool disabled, the tool gains <b data-v="sweep.gain_cof_crops_8k.1k"></b> at 1,024 px, <b data-v="sweep.gain_cof_crops_8k.512"></b> at 512 px and <b data-v="sweep.gain_cof_crops_8k.256"></b> at 256 px. With the crop cut from a 256-px or a 1,024-px copy, its gain at 512 px is only <b data-v="sweep.gain_cof_by_source.256"></b> or <b data-v="sweep.gain_cof_by_source.1k"></b>.</p>
+              <p>Keeping the crop source at 7,680 px, reducing the input from 3,840 to 512 px (widening the gap from 2× to 15×) raises the gain over the same model without TWI from <b data-v="sweep.gain_cof_crops_8k.4k"></b> to <b data-v="sweep.gain_cof_crops_8k.512"></b> for CoF and from <b data-v="sweep.gain_de_crops_8k.4k"></b> to <b data-v="sweep.gain_de_crops_8k.512"></b> for DeepEyes. At 256 px (30×) the gain falls back to <b data-v="sweep.gain_cof_crops_8k.256"></b> and <b data-v="sweep.gain_de_crops_8k.256"></b>. Keeping the input at 512 px, enlarging the crop source from 256 to 7,680 px raises the gain of CoF from <b data-v="sweep.gain_cof_by_source.256"></b> to <b data-v="sweep.gain_cof_by_source.8k"></b>.</p>
             </div>
           </div>
         </article>
@@ -240,7 +240,7 @@
             </div>
             <div class="fig-cell">
               <div class="fig">
-                <h4>Full-pipeline retrain relative to the direct-VQA retrain of the same framework</h4>
+                <h4>Full-pipeline model relative to the direct-VQA model of the same framework</h4>
                 <div class="chart" data-chart="groundTrain"></div>
               </div>
             </div>
@@ -251,7 +251,7 @@
         <article class="pane" data-pane="focus" hidden>
           <div class="pane-head has-aside">
             <div class="pane-text">
-              <h3>A trained model does not need to see its crop.</h3>
+              <h3>A trained model does not need the content of focus.</h3>
               <p>Does the crop help because its source contains detail that the input image lacks, or would any returned image serve as well?</p>
             </div>
             <div class="variants" role="group" aria-label="Image returned in place of the crop">
@@ -295,7 +295,7 @@
             </div>
             <div class="fig-cell">
               <div class="fig">
-                <h4>Grounding-only retrain relative to the direct-VQA retrain, on the high-resolution benchmarks</h4>
+                <h4>Grounding-only model relative to the direct-VQA model, on the high-resolution benchmarks</h4>
                 <div class="chart" data-chart="referTrain"></div>
               </div>
             </div>
@@ -306,12 +306,12 @@
         <article class="pane" data-pane="rounds" hidden>
           <div class="pane-head">
             <h3>The advantage on large images does not come from additional rounds of reasoning.</h3>
-            <p>Further rounds of reasoning without the tool raise accuracy over direct VQA by less than 1.00% for DeepEyes and CoF.</p>
+            <p>Further rounds of reasoning without TWI raise accuracy over direct VQA by less than 1.00% for DeepEyes and CoF.</p>
           </div>
           <div class="pane-figs one">
             <div class="fig-cell">
               <div class="fig">
-                <h4>Mean accuracy of direct VQA, multi-round reasoning without the tool, and the full TWI pipeline at test time</h4>
+                <h4>Mean accuracy of direct VQA, multi-round reasoning without TWI, and the full TWI pipeline at test time</h4>
                 <div class="chart" data-chart="rounds"></div>
               </div>
             </div>
@@ -321,23 +321,23 @@
         <!-- call -->
         <article class="pane" data-pane="call" hidden>
           <div class="pane-head">
-            <h3>Most tool calls are made on questions that do not need them.</h3>
-            <p>A tool call is unnecessary when the question is already answered correctly without the tool.</p>
+            <h3>Most grounding steps are made on questions that do not need them.</h3>
+            <p>A grounding step is unnecessary when the question is already answered correctly without TWI.</p>
           </div>
           <div class="pane-figs">
             <div class="fig-cell">
               <div class="fig">
-                <h4>Tool calls on questions that are already answered correctly without the tool</h4>
+                <h4>Grounding on questions that are already answered correctly without TWI</h4>
                 <div class="chart" data-chart="unnecessary"></div>
               </div>
-              <p>For Thyme SFT, the tool turns <b data-v="unn.Thyme.fixed"></b> of its tool questions from wrong to right and <b data-v="unn.Thyme.broke"></b> from right to wrong.</p>
+              <p>For Thyme SFT, TWI turns <b data-v="unn.Thyme.fixed"></b> of its grounded questions from wrong to right and <b data-v="unn.Thyme.broke"></b> from right to wrong.</p>
             </div>
             <div class="fig-cell">
               <div class="fig">
-                <h4>Percentage of questions on which CoF calls the tool</h4>
+                <h4>Percentage of questions on which CoF uses grounding</h4>
                 <div class="chart" data-chart="callRate"></div>
               </div>
-              <p>CoF calls the tool less often as the input gets larger, and DeepEyes calls it on nearly every question at every input size.</p>
+              <p>CoF uses grounding less often as the input gets larger, and DeepEyes uses it on nearly every question at every input size.</p>
             </div>
           </div>
         </article>
@@ -354,12 +354,12 @@
       <h2>Our findings narrow the scope of this paradigm.</h2>
     </div>
     <ol class="findings">
-      <li><span class="f-n">i</span><p>On general benchmarks a trained model is on average at least as accurate without TWI, and on high-resolution images it retains most of the gain from grounding alone, without depending on the content of its crop.</p></li>
-      <li><span class="f-n">ii</span><p>A high-resolution crop does not compensate for a low-resolution input, and the gain from the tool depends on the resolution gap between the input image and the crop.</p></li>
-      <li><span class="f-n">iii</span><p>The role of the crop is established during training. Retraining without the crop keeps only part of the gain on high-resolution benchmarks, and replacing the crop costs more in training than in a trained model.</p></li>
-      <li><span class="f-n">iv</span><p>Super-resolution does not help TWI in particular. Upscaling the input helps a base model without the tool at least as much, and a plain resize is as effective as a super-resolution model.</p></li>
-      <li><span class="f-n">v</span><p>Current models call the tool regardless of need, with most calls made on questions that they already answer correctly.</p></li>
+      <li><span class="f-n">i</span><p>On general benchmarks a trained model is on average at least as accurate without TWI, and on high-resolution images it retains most of the gain from grounding alone, without depending on the content of focus.</p></li>
+      <li><span class="f-n">ii</span><p>Given a minimum input resolution to locate grounding, the performance gain of TWI grows with the resolution gap between the input image and the maximum pixels the focus step can provide.</p></li>
+      <li><span class="f-n">iii</span><p>Proper crop feedback after grounding during training is required to improve grounding ability and retain the comparative advantage of TWI on high-resolution benchmarks.</p></li>
+      <li><span class="f-n">iv</span><p>Current models use grounding regardless of need, with most grounding done on questions that they already answer correctly.</p></li>
     </ol>
+    <div class="findings-last"><p>Finally, controlled changes to training, made one level at a time in Thyme SFT and in RL with a reduced input, show that training the model to use grounding only where the input lacks detail reduces grounding with little or no loss of accuracy.</p></div>
   </div>
 </section>
 
@@ -371,22 +371,22 @@
     </div>
     <div class="split split-stack">
       <div class="fig fig-wide">
-        <h4>Accuracy of retrained variants relative to the direct-VQA retrain of the same framework, on thirteen benchmarks</h4>
+        <h4>Accuracy of trained variants relative to the direct-VQA model of the same framework, on thirteen benchmarks</h4>
         <p class="fig-sub">Focus replaced is the mean over the replacements trained for the framework, and grounding only is trained for Thyme SFT and DeepEyes.</p>
         <div class="chart" data-chart="radars"></div>
       </div>
       <div class="notes">
         <div class="note">
-          <h3>Retraining without the crop keeps only part of the gain.</h3>
-          <p>On the high-resolution benchmarks, averaged over the three frameworks, the full pipeline is <b data-v="training.hires_mean.full"></b> above the direct-VQA retrain, the focus-replaced retrains <b data-v="training.hires_mean.swap"></b> and the grounding-only retrains <b data-v="training.hires_mean.ground"></b>.</p>
+          <h3>Training without focus keeps only part of the gain.</h3>
+          <p>On the high-resolution benchmarks, averaged over the three frameworks, the full pipeline is <b data-v="training.hires_mean.full"></b> above the direct-VQA model, the focus-replaced models <b data-v="training.hires_mean.swap"></b> and the grounding-only models <b data-v="training.hires_mean.ground"></b>.</p>
         </div>
         <div class="note">
           <h3>The high-resolution benchmarks are especially affected.</h3>
-          <p>On the general benchmarks every variant, including the full pipeline, is on average below the direct-VQA retrain (<b data-v="training.general_mean.full" data-f="spct"></b>, <b data-v="training.general_mean.swap" data-f="spct"></b> and <b data-v="training.general_mean.ground" data-f="spct"></b>).</p>
+          <p>On the general benchmarks every variant, including the full pipeline, is on average below the direct-VQA model (<b data-v="training.general_mean.full" data-f="spct"></b>, <b data-v="training.general_mean.swap" data-f="spct"></b> and <b data-v="training.general_mean.ground" data-f="spct"></b>).</p>
         </div>
         <div class="note">
           <h3>Grounding after SFT is similar to grounding after RL.</h3>
-          <p>The released CoF SFT checkpoint overlaps the target with a mean IoU of <b data-v="cof_grounding.0.mean_iou" data-f="iou"></b>, and the released CoF RL checkpoint with <b data-v="cof_grounding.1.mean_iou" data-f="iou"></b>.</p>
+          <p>On the questions for which it uses grounding, the released CoF SFT checkpoint overlaps the target with a mean IoU of <b data-v="cof_grounding.0.mean_iou" data-f="iou"></b>, and the released CoF RL checkpoint with <b data-v="cof_grounding.1.mean_iou" data-f="iou"></b>.</p>
         </div>
       </div>
     </div>
@@ -402,13 +402,13 @@
     <div class="split">
       <div class="fig fig-wide">
         <h4>Effect of 4× upscaling on V*Bench, averaged over three input sizes</h4>
-        <p class="fig-sub">Accuracy gain from upscaling the returned crops or the input image, for two TWI models and for the base model without a tool. For CoF the input treatment also upscales the crops.</p>
+        <p class="fig-sub">Accuracy gain from upscaling the returned crops or the input image, for two TWI models and for the base model without TWI. For CoF the input treatment also upscales the crops.</p>
         <div class="chart" data-chart="sr"></div>
       </div>
       <div class="notes">
         <div class="note">
           <h3>Super-resolution does not help TWI.</h3>
-          <p>Upscaling the crops lowers accuracy by <b data-v="srg.DeepEyes.crop" data-f="apct"></b> for DeepEyes and by <b data-v="srg.CoF.crop" data-f="apct"></b> for CoF. Upscaling the input image improves DeepEyes by <b data-v="srg.DeepEyes.input"></b> and CoF by <b data-v="srg.CoF.input"></b>, but it improves the base model without a tool by <b data-v="srg.Base.input"></b>, more than either TWI model.</p>
+          <p>Upscaling the crops lowers accuracy by <b data-v="srg.DeepEyes.crop" data-f="apct"></b> for DeepEyes and by <b data-v="srg.CoF.crop" data-f="apct"></b> for CoF. Upscaling the input image improves DeepEyes by <b data-v="srg.DeepEyes.input"></b> and CoF by <b data-v="srg.CoF.input"></b>, but it improves the base model without TWI by <b data-v="srg.Base.input"></b>, more than either TWI model.</p>
         </div>
         <div class="note">
           <h3>Upscaling does not recover the accuracy achieved with full-resolution input.</h3>
@@ -424,29 +424,29 @@
   <div class="wrap">
     <div class="sec-head">
       <h2>Efficiency of TWI</h2>
-      <p class="sec-intro">Each tool call adds a round and an image to the context, so TWI is efficient only when the tool is called on the questions that need it.</p>
+      <p class="sec-intro">Each grounding step adds a round and an image to the context, so TWI is efficient only when grounding is used on the questions that need it.</p>
     </div>
     <div class="split">
       <div class="fig fig-wide">
-        <h4>Tool use and accuracy at each level of control</h4>
-        <p class="fig-sub">Change in accuracy against tool use of the Thyme SFT runs, both relative to the original recipe on the same questions. The dashed line is the call rate of the RL model with an optional tool call relative to the HART recipe.</p>
+        <h4>Grounding and accuracy at each level of control</h4>
+        <p class="fig-sub">Change in accuracy against grounding of down-sampled Thyme SFT runs, both relative to the original recipe on the same questions. The dashed line is the grounding rate of the RL model with optional grounding relative to the HART recipe.</p>
         <div class="chart" data-chart="selective"></div>
         <h4 class="h4-gap">Grounding accuracy of the Thyme SFT runs on V*Bench</h4>
-        <p class="fig-sub">Percentage of questions whose first crop covers at least 90% of the annotated target or contains its centre.</p>
+        <p class="fig-sub">Percentage of questions whose first grounded region covers at least 90% of the annotated target or contains its centre.</p>
         <div class="chart" data-chart="selGround"></div>
       </div>
       <div class="notes">
         <div class="note">
-          <h3>Reducing the input of every question teaches tool use, but in an inefficient way.</h3>
-          <p>The model makes <b data-v="selective.thyme.All-reduced.calls" data-f="x"></b> tool calls per question instead of <b data-v="selective.thyme.Baseline.calls" data-f="x"></b>, and its first crop contains the centre of the target on V*Bench in <b data-v="selective.grounding.All-reduced.centre"></b> of the questions with a crop, compared with <b data-v="selective.grounding.Baseline.centre"></b> for the original recipe.</p>
+          <h3>Reducing the input of every question teaches grounding, but in an inefficient way.</h3>
+          <p>The model makes <b data-v="selective.thyme.All-reduced.calls" data-f="x"></b> grounding steps per question instead of <b data-v="selective.thyme.Baseline.calls" data-f="x"></b>, and its centre measure on V*Bench is <b data-v="selective.grounding.All-reduced.centre"></b>, compared with <b data-v="selective.grounding.Baseline.centre"></b> for the original recipe.</p>
         </div>
         <div class="note">
-          <h3>Reducing the input only for tool questions makes tool calls more efficient with a small change in accuracy.</h3>
-          <p>Thyme SFT makes <b data-v="selective.thyme.Reduced-tool.calls" data-f="x"></b> tool calls per question instead of <b data-v="selective.thyme.Baseline.calls" data-f="x"></b>, at an accuracy of <b data-v="selective.thyme.Reduced-tool.acc"></b> compared with <b data-v="selective.thyme.Baseline.acc"></b> pooled over eight benchmarks.</p>
+          <h3>Reducing the input size of grounded questions in Thyme SFT makes grounding more efficient with a small change in accuracy.</h3>
+          <p>With a reduced input only for grounded questions, Thyme SFT makes <b data-v="selective.thyme.Reduced-tool.calls" data-f="x"></b> grounding steps per question instead of <b data-v="selective.thyme.Baseline.calls" data-f="x"></b>, at an accuracy of <b data-v="selective.thyme.Reduced-tool.acc"></b> compared with <b data-v="selective.thyme.Baseline.acc"></b> pooled over eight benchmarks.</p>
         </div>
         <div class="note">
-          <h3>Under RL, an optional tool call is more accurate with fewer calls.</h3>
-          <p>It uses the tool on <b data-v="selective.hart.optional_rate"></b> of the questions and answers <b data-v="selective.hart.optional_acc"></b> of them correctly, whereas the HART recipe uses it on <b data-v="selective.hart.forced_rate"></b> and answers <b data-v="selective.hart.forced_acc"></b> correctly.</p>
+          <h3>Under RL, optional grounding is more accurate with fewer grounding steps.</h3>
+          <p>It uses grounding on <b data-v="selective.hart.optional_rate"></b> of the questions and answers <b data-v="selective.hart.optional_acc"></b> of them correctly, whereas the HART recipe uses it on <b data-v="selective.hart.forced_rate"></b> and answers <b data-v="selective.hart.forced_acc"></b> correctly.</p>
         </div>
       </div>
     </div>

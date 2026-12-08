@@ -335,7 +335,7 @@
       g.cols.forEach(function (col) {
         col.pts.forEach(function (p) { rows.push({ item: { shape: 'circle', color: g.color, hollow: col.hollow }, name: col.name + ', ' + p.kind, value: spct(p.v) }); });
       });
-      rows.push({ item: { shape: 'diamond', color: INK }, name: 'Direct-VQA retrain', value: spct(g.diamond) });
+      rows.push({ item: { shape: 'diamond', color: INK }, name: 'Direct-VQA model', value: spct(g.diamond) });
       tipShow(cx, cy, g.label + ' · ' + c.tipGroup, rows);
     }, function () { hl.setAttribute('visibility', 'hidden'); });
   }
@@ -380,7 +380,7 @@
       c.series.forEach(function (s) { var q = pt(i, rr(s.values[i])); mark(dots, 'circle', q[0], q[1], 3.6, s.color, {}); });
       tipShow(px, py, c.axes[i] + (i < c.nHi ? ' · high-resolution' : ''), c.series.map(function (s) {
         return { item: Object.assign({ line: true }, s), name: s.name, value: spct(s.values[i]) };
-      }), 'relative to the direct-VQA retrain');
+      }), 'relative to the direct-VQA model');
     }, function () { spoke.setAttribute('visibility', 'hidden'); dots.textContent = ''; });
     hit.addEventListener('pointermove', function (e) {
       var r = svg.getBoundingClientRect(), dx = e.clientX - r.left - cx, dy = cy - (e.clientY - r.top);
@@ -399,7 +399,7 @@
     var x = function (v) { return m.l + pw * (v - c.x[0]) / (c.x[1] - c.x[0]); };
     var y = function (v) { return m.t + ph * (1 - (v - c.y[0]) / (c.y[1] - c.y[0])); };
     S('rect', { class: 'bandfill', x: x(c.x[0]), y: m.t, width: x(1) - x(c.x[0]), height: ph, rx: 3 }, svg);
-    T(svg, x(c.x[0]) + 8, m.t + ph - 15, 'fewer tool calls', { class: 't-muted t-halo on-band' });
+    T(svg, x(c.x[0]) + 8, m.t + ph - 15, 'less grounding', { class: 't-muted t-halo on-band' });
     c.yticks.forEach(function (t) {
       S('line', { class: t === 0 ? 'zeroline' : 'gridline', x1: m.l, x2: W - m.r, y1: y(t), y2: y(t) }, svg);
       T(svg, m.l - 6, y(t) + 3.5, tick(t), { 'text-anchor': 'end' });
@@ -431,7 +431,7 @@
     var ix = indexed(svg, c.pts.length, function (i) { return { x: x(c.pts[i].x), y: y(c.pts[i].y) }; }, function (i, cx, cy) {
       var p = c.pts[i];
       tipShow(cx, cy, p.label.replace('\n', ' '), [
-        { name: 'Tool use', value: num(p.x) + '× the ' + c.refName },
+        { name: 'Grounding', value: num(p.x) + '× the ' + c.refName },
         { name: 'Accuracy against the ' + c.refName, value: spct(p.y) }
       ], p.detail);
     });
@@ -450,7 +450,7 @@
   function levelsChart(rethink) {
     var fws = D.levels.frameworks.filter(function (f) { return !rethink || f.general.rethink != null; });
     var key = [{ name: 'Direct VQA', shape: 'circle', hollow: true, color: INK2 }];
-    if (rethink) key.push({ name: 'VQA + multi-turn re-think, no tool', shape: 'circle', small: true, color: INK2 });
+    if (rethink) key.push({ name: 'VQA + multi-turn re-think, no TWI', shape: 'circle', small: true, color: INK2 });
     key.push({ name: 'Full TWI', shape: 'diamond', color: INK2 });
     var dk = rethink ? 'rethink_minus_direct' : 'full_minus_direct';
     return {
@@ -473,7 +473,7 @@
             rows: fws.map(function (f) {
               var v = f[g[0]], c = FW[f.key].color;
               var pts = [{ name: 'Direct VQA', value: v.direct, shape: 'circle', hollow: true, color: c }];
-              if (rethink) pts.push({ name: 'Re-think, no tool', value: v.rethink, shape: 'circle', small: true, color: c });
+              if (rethink) pts.push({ name: 'Re-think, no TWI', value: v.rethink, shape: 'circle', small: true, color: c });
               pts.push({ name: 'Full TWI', value: v.full, shape: 'diamond', color: c });
               return { label: FW[f.key].name, pts: pts, end: spct(v[dk]) };
             })
@@ -481,7 +481,7 @@
         });
       },
       table: {
-        head: ['Framework', 'Benchmarks', 'Direct VQA'].concat(rethink ? ['Re-think, no tool'] : [], ['Full TWI']),
+        head: ['Framework', 'Benchmarks', 'Direct VQA'].concat(rethink ? ['Re-think, no TWI'] : [], ['Full TWI']),
         rows: [].concat.apply([], GROUPS.map(function (g) {
           return fws.map(function (f) {
             var v = f[g[0]];
@@ -513,7 +513,7 @@
       }
     };
   }
-  B.stagesSwap = function () { return stagesChart('swap', 'the crop is replaced by another image'); };
+  B.stagesSwap = function () { return stagesChart('swap', 'focus is replaced'); };
   B.stagesGround = function () { return stagesChart('ground', 'no image is returned'); };
 
   B.retained = function () {
@@ -541,10 +541,10 @@
       legend: [{ name: 'High-resolution benchmarks', bar: true, color: INK2 }, { name: 'General benchmarks', bar: true, color: INK2, opacity: 0.4 }],
       render: function (plot) {
         barChart(plot, {
-          aria: 'Full-pipeline retrain relative to the direct-VQA retrain, on high-resolution and general benchmarks.',
+          aria: 'Full-pipeline model relative to the direct-VQA model, on high-resolution and general benchmarks.',
           y: [-4, 7], ticks: [-4, -2, 0, 2, 4, 6], height: 180, fmt: spct,
           groups: keys.map(function (k) {
-            return { label: FW[k].name, tip: FW[k].name + ' · ' + fw[k].stage + ' retrain', bars: [
+            return { label: FW[k].name, bars: [
               { name: 'High-resolution', value: fw[k].hires.full, color: FW[k].color },
               { name: 'General', value: fw[k].general.full, color: FW[k].color, opacity: 0.4 }] };
           })
@@ -557,15 +557,15 @@
   B.referTrain = function () {
     var fw = D.training.frameworks, keys = Object.keys(fw).filter(function (k) { return fw[k].ground; });
     return {
-      legend: [{ name: 'Full-pipeline retrain', bar: true, color: INK2 }, { name: 'Grounding-only retrain', bar: true, color: INK2, opacity: 0.4 }],
+      legend: [{ name: 'Full-pipeline model', bar: true, color: INK2 }, { name: 'Grounding-only model', bar: true, color: INK2, opacity: 0.4 }],
       render: function (plot) {
         barChart(plot, {
-          aria: 'Full-pipeline and grounding-only retrains relative to the direct-VQA retrain on high-resolution benchmarks.',
+          aria: 'Full-pipeline and grounding-only models relative to the direct-VQA model on high-resolution benchmarks.',
           y: [0, 6], ticks: [0, 2, 4, 6], height: 170, fmt: spct,
           groups: keys.map(function (k) {
-            return { label: FW[k].name, tip: FW[k].name + ' · ' + fw[k].stage + ' retrain', bars: [
-              { name: 'Full-pipeline retrain', value: fw[k].hires.full, color: FW[k].color },
-              { name: 'Grounding-only retrain', value: fw[k].hires.ground, color: FW[k].color, opacity: 0.4 }] };
+            return { label: FW[k].name, bars: [
+              { name: 'Full-pipeline model', value: fw[k].hires.full, color: FW[k].color },
+              { name: 'Grounding-only model', value: fw[k].hires.ground, color: FW[k].color, opacity: 0.4 }] };
           })
         });
       },
@@ -576,7 +576,7 @@
   B.timing = function () {
     return {
       legend: [{ name: 'Replaced at test time', shape: 'circle', hollow: true, color: INK2 }, { name: 'Replaced in training', shape: 'circle', color: INK2 },
-        { name: 'Direct-VQA retrain', shape: 'diamond', color: INK }],
+        { name: 'Direct-VQA model', shape: 'diamond', color: INK }],
       render: function (plot) {
         var wrap = H('div', { class: 'panels cols-2' }, plot);
         var cells = GROUPS.map(function () { return H('div', {}, wrap); });
@@ -585,7 +585,7 @@
           var p = cells[gi];
           H('div', { class: 'panel-title' }, p, g[1].replace(' benchmarks', ''));
           dotCols(p, {
-            aria: 'Change in accuracy when the crop is replaced at test time or in training, ' + g[1] + '.',
+            aria: 'Change in accuracy when focus is replaced at test time or in training, ' + g[1] + '.',
             y: [-6.2, 3.2], ticks: [-6, -4, -2, 0, 2], height: stacked ? 156 : 196, tipGroup: g[1],
             groups: D.timing[g[0]].frameworks.map(function (f) {
               return { label: FW[f.key].name.replace(' SFT', ''), color: FW[f.key].color, diamond: f.direct_retrain,
@@ -600,7 +600,7 @@
           return [].concat.apply([], D.timing[g[0]].frameworks.map(function (f) {
             return f.test.map(function (p) { return [FW[f.key].name, g[1], 'test time', p.kind, spct(p.v)]; })
               .concat(f.train.map(function (p) { return [FW[f.key].name, g[1], 'training', p.kind, spct(p.v)]; }),
-                [[FW[f.key].name, g[1], 'training', 'direct-VQA retrain', spct(f.direct_retrain)]]);
+                [[FW[f.key].name, g[1], 'training', 'direct-VQA model', spct(f.direct_retrain)]]);
           }));
         }))
       }
@@ -614,9 +614,9 @@
       legend: series,
       render: function (plot) {
         H('div', { class: 'panel-title' }, plot, 'Crop from the input, no gap');
-        lineChart(plot, { aria: 'Gain from the tool at five input sizes for three frameworks.', cats: s.rungs, series: series,
+        lineChart(plot, { aria: 'TWI gain at five input sizes for three frameworks.', cats: s.rungs, series: series,
           y: [-3, 12], ticks: [0, 5, 10], xLabel: 'Input long side (px)', height: 214, fmt: spct,
-          title: function (c) { return 'Input ' + c + ' px · tool gain'; } });
+          title: function (c) { return 'Input ' + c + ' px · TWI gain'; } });
       },
       table: { head: ['Input (px)'].concat(series.map(function (x) { return x.name; })),
         rows: s.rungs.map(function (r, i) { return [r].concat(series.map(function (x) { return x.values[i] == null ? null : spct(x.values[i]); })); }) }
@@ -624,8 +624,11 @@
   };
 
   B.sweepAcc = function () {
-    var s = D.sweep, off = { name: 'CoF, tool disabled', color: FW.CoF.color, shape: 'triangle', hollow: true, dash: '2 4', line: true };
-    var left = fwSeries(['Thyme', 'CoF'], s.acc_crops_8k).concat([Object.assign({ values: s.acc_crops_8k.CoF_off }, off)]);
+    var s = D.sweep, A = s.acc_crops_8k;
+    var offOf = function (k) { return { name: FW[k].name + ', without TWI', color: FW[k].color, shape: FW[k].shape, hollow: true, dash: '2 4', line: true }; };
+    var left = fwSeries(['Thyme'], A)
+      .concat(fwSeries(['CoF'], A), [Object.assign({ values: A.CoF_off }, offOf('CoF'))])
+      .concat(fwSeries(['DeepEyes'], A), [Object.assign({ values: A.DeepEyes_off }, offOf('DeepEyes'))]);
     var right = fwSeries(['Thyme', 'CoF'], s.acc_by_source);
     return {
       legend: left,
@@ -634,19 +637,19 @@
         var a = H('div', {}, wrap), b = H('div', {}, wrap);
         var hh = b.offsetLeft === a.offsetLeft ? 164 : 200;   // one above the other: keep each short
         H('div', { class: 'panel-title' }, a, 'Crop from 7,680 px, gap 2–30×');
-        lineChart(a, { aria: 'Accuracy by input size with every crop cut from the original.', cats: s.sizes, series: left,
+        lineChart(a, { aria: 'Accuracy by input size with focus cutting every region from the 7,680-pixel original.', cats: s.sizes, series: left,
           y: [35, 78], ticks: [40, 50, 60, 70], xLabel: 'Input long side (px)', height: hh,
           title: function (c) { return 'Input ' + c + ' px · accuracy'; } });
         H('div', { class: 'panel-title' }, b, 'Input at 512 px, gap 0.5–15×');
-        lineChart(b, { aria: 'Accuracy at a 512-pixel input by the size of the image the crop is cut from.', cats: s.sources, series: right,
-          y: [35, 78], ticks: [40, 50, 60, 70], xLabel: 'Crop source long side (px)', height: hh,
-          refs: [{ value: s.acc_by_source.CoF_off, name: 'CoF, tool disabled', color: FW.CoF.color, dash: '2 4' }],
-          title: function (c) { return 'Crop from ' + c + ' px · accuracy'; } });
+        lineChart(b, { aria: 'Accuracy at a 512-pixel input by the resolution of the crop source.', cats: s.sources, series: right,
+          y: [35, 78], ticks: [40, 50, 60, 70], xLabel: 'Crop source at a 512-px input (px)', height: hh,
+          refs: [{ value: s.acc_by_source.CoF_off, name: 'CoF, without TWI', color: FW.CoF.color, dash: '2 4' }],
+          title: function (c) { return 'Crop source ' + c + ' px · accuracy'; } });
       },
       table: {
-        head: ['Setting', 'Size (px)', 'Thyme SFT', 'CoF', 'CoF, tool disabled'],
-        rows: s.sizes.map(function (r, i) { return ['Input size, crops from the original', r, pct(s.acc_crops_8k.Thyme[i]), pct(s.acc_crops_8k.CoF[i]), pct(s.acc_crops_8k.CoF_off[i])]; })
-          .concat(s.sources.map(function (r, i) { return ['Crop source, 512-px input', r, pct(s.acc_by_source.Thyme[i]), pct(s.acc_by_source.CoF[i]), pct(s.acc_by_source.CoF_off)]; }))
+        head: ['Setting', 'Size (px)'].concat(left.map(function (x) { return x.name; })),
+        rows: s.sizes.map(function (r, i) { return ['Input size, crop source 7,680 px', r].concat(left.map(function (x) { return pct(x.values[i]); })); })
+          .concat(s.sources.map(function (r, i) { return ['Crop source, 512-px input', r, pct(s.acc_by_source.Thyme[i]), pct(s.acc_by_source.CoF[i]), pct(s.acc_by_source.CoF_off), null, null]; }))
       }
     };
   };
@@ -658,9 +661,9 @@
     });
     return {
       render: function (plot) {
-        lineChart(plot, { aria: 'Share of questions on which CoF calls the tool at five input sizes, for four benchmarks.', cats: s.rungs, series: series,
+        lineChart(plot, { aria: 'Percentage of questions on which CoF uses grounding at five input sizes, for four benchmarks.', cats: s.rungs, series: series,
           y: [0, 105], ticks: [0, 25, 50, 75, 100], xLabel: 'Input long side (px)', height: 214, endLabels: true,
-          title: function (c) { return 'Input ' + c + ' px · questions with a tool call'; } });
+          title: function (c) { return 'Input ' + c + ' px · grounding rate'; } });
       },
       table: { head: ['Input (px)'].concat(names), rows: s.rungs.map(function (r, i) { return [r].concat(names.map(function (k) { return pct(s.call_rate[k][i]); })); }) }
     };
@@ -671,7 +674,7 @@
       render: function (plot) {
         if (plot.firstChild) return;
         var t = H('table', { class: 'meter-table' }, plot), hr = H('tr', {}, H('thead', {}, t));
-        ['Framework', 'Tool questions', 'Already correct, same model', 'Already correct, base model'].forEach(function (h) { H('th', { scope: 'col' }, hr, h); });
+        ['Framework', 'Grounded questions', 'Already correct without TWI, same model', 'Already correct without TWI, base model'].forEach(function (h) { H('th', { scope: 'col' }, hr, h); });
         var tb = H('tbody', {}, t);
         D.unnecessary.forEach(function (u) {
           var tr = H('tr', {}, tb), td = H('td', {}, tr);
@@ -692,7 +695,7 @@
     var tr = D.training, keys = Object.keys(tr.frameworks);
     return {
       legend: [{ name: 'Full TWI', line: true, color: INK2, width: 2.75 }, { name: 'Focus replaced', line: true, color: INK2, width: 1.75, opacity: 0.6 },
-        { name: 'Grounding only', line: true, color: INK2, width: 1.75, dash: '4 3' }, { name: 'Direct-VQA retrain (0)', line: true, color: INK2, width: 1 }],
+        { name: 'Grounding only', line: true, color: INK2, width: 1.75, dash: '4 3' }, { name: 'Direct-VQA model (0)', line: true, color: INK2, width: 1 }],
       render: function (plot) {
         var wrap = H('div', { class: 'panels cols-3' }, plot);
         var cells = keys.map(function () { return H('div', {}, wrap); });
@@ -700,10 +703,10 @@
           var f = tr.frameworks[k], p = cells[ki], c = FW[k].color;
           var ttl = H('div', { class: 'panel-title' }, p);
           var dot = H('span', { class: 'dot' }, ttl); dot.style.background = c;
-          ttl.appendChild(document.createTextNode(FW[k].name + ' · ' + f.stage + ' retrain'));
+          ttl.appendChild(document.createTextNode(FW[k].name));
           var series = [{ name: 'Full TWI', color: c, width: 2.75, values: f.full }, { name: 'Focus replaced', color: c, width: 1.75, opacity: 0.6, values: f.swap }];
           if (f.ground) series.push({ name: 'Grounding only', color: c, width: 1.75, dash: '4 3', values: f.ground });
-          radar(p, { aria: FW[k].name + ': accuracy of retrained variants relative to the direct-VQA retrain on thirteen benchmarks.',
+          radar(p, { aria: FW[k].name + ': accuracy of trained variants relative to the direct-VQA model on thirteen benchmarks.',
             axes: tr.benchmarks, nHi: tr.n_hires, series: series, lo: -12, hi: 13, rings: [-10, -5, 0, 5, 10] });
         });
       },
@@ -721,7 +724,7 @@
   B.sr = function () {
     var g = D.sr.groups;
     var who = { DeepEyes: { name: 'DeepEyes (TWI)', color: FW.DeepEyes.color, shape: 'square' }, CoF: { name: 'CoF (TWI)', color: FW.CoF.color, shape: 'triangle' },
-      Base: { name: 'Base model, no tool', color: INK, shape: 'circle', hollow: true } };
+      Base: { name: 'Base model, without TWI', color: INK, shape: 'circle', hollow: true } };
     var rows = [['crop', 'Crops upscaled\n(Swin2SR)'], ['input', 'Input upscaled\n(Swin2SR)'], ['bicubic', 'Input upscaled\n(bicubic resize)']];
     return {
       legend: g.map(function (x) { return who[x.key]; }),
@@ -742,34 +745,34 @@
     var P = D.selective.points;
     var lay = [
       { label: 'Reduced input:\nall questions', short: 'All questions', dx: 0, dy: 20, anchor: 'middle', shape: 'circle', hollow: true },
-      { label: 'Reduced input:\ntool questions', short: 'Tool questions', dx: -11, dy: -2, anchor: 'end', shape: 'circle' },
-      { label: 'Tool questions,\npaired', short: 'Paired', dx: -2, dy: 21, anchor: 'middle', shape: 'circle' }
+      { label: 'Reduced input:\ngrounded questions', short: 'Grounded questions', dx: -11, dy: -2, anchor: 'end', shape: 'circle' },
+      { label: 'Grounded questions,\npaired', short: 'Paired', dx: -2, dy: 21, anchor: 'middle', shape: 'circle' }
     ];
     var pts = P.map(function (p, i) { return Object.assign({ x: p.tool_use, y: p.acc_change, detail: p.detail }, lay[i]); });
     return {
       render: function (plot) {
-        scatter(plot, { aria: 'Thyme SFT: tool use against accuracy change for three training recipes, both relative to the original recipe.',
-          x: [0, 1.9], y: [-3.2, 1.8], xticks: [0, 0.5, 1, 1.5], yticks: [-3, -2, -1, 0, 1], xLabel: 'Tool use relative to the original recipe',
+        scatter(plot, { aria: 'Thyme SFT: grounding against accuracy change for three training recipes, both relative to the original recipe.',
+          x: [0, 1.9], y: [-3.2, 1.8], xticks: [0, 0.5, 1, 1.5], yticks: [-3, -2, -1, 0, 1], xLabel: 'Grounding relative to the original recipe',
           ref: ['Original recipe'], refName: 'original recipe', pts: pts, height: 262,
-          vline: { x: D.selective.rl_call_rate, label: 'Optimal call rate (RL, HART)' } });
+          vline: { x: D.selective.rl_call_rate, label: 'Optimal grounding rate (RL, HART)' } });
       },
-      table: { head: ['Recipe', 'Tool use', 'Accuracy change', 'Tool calls per question'],
-        rows: P.map(function (p) { return [p.label, num(p.tool_use) + '×', spct(p.acc_change), p.detail.replace(' tool calls per question', '')]; }) }
+      table: { head: ['Recipe', 'Grounding', 'Accuracy change', 'Grounding steps per question'],
+        rows: P.map(function (p) { return [p.label, num(p.tool_use) + '×', spct(p.acc_change), p.detail.replace(' grounding steps per question', '')]; }) }
     };
   };
 
   B.selGround = function () {
     var g = D.selective.grounding;
-    var runs = [['Baseline', 'Original recipe', { color: INK3 }], ['Reduced-tool', 'Reduced input: tool questions', { color: INK }], ['All-reduced', 'Reduced input: all questions', { color: INK, hollow: true }]];
+    var runs = [['Baseline', 'Original recipe', { color: INK3 }], ['Reduced-tool', 'Reduced input: grounded questions', { color: INK }], ['All-reduced', 'Reduced input: all questions', { color: INK, hollow: true }]];
     return {
       legend: runs.map(function (r) { return Object.assign({ name: r[1], bar: true }, r[2]); }),
       render: function (plot) {
         barChart(plot, { aria: 'Grounding accuracy on V*Bench for three Thyme SFT training recipes.', y: [0, 80], ticks: [0, 20, 40, 60, 80], height: 190,
-          groups: [['cover', 'Target covered'], ['centre', 'Centre in crop']].map(function (m) {
+          groups: [['cover', 'Target covered'], ['centre', 'Centre in region']].map(function (m) {
             return { label: m[1], bars: runs.map(function (r) { return Object.assign({ name: r[1], value: g[r[0]][m[0]] }, r[2]); }) };
           }) });
       },
-      table: { head: ['Recipe', 'Target covered', 'Centre in crop'], rows: runs.map(function (r) { return [r[1], pct(g[r[0]].cover), pct(g[r[0]].centre)]; }) }
+      table: { head: ['Recipe', 'Target covered', 'Centre in region'], rows: runs.map(function (r) { return [r[1], pct(g[r[0]].cover), pct(g[r[0]].centre)]; }) }
     };
   };
 
@@ -800,7 +803,7 @@
   var VARIANT = { whole: 'whole image', blackout: 'background blacked out', black: 'black image' };
   var LABEL = {
     overview: 'Full TWI', input: 'Input image', grounding: 'Direct VQA', referring: 'Grounding only',
-    rounds: 'VQA + multi-turn re-think, no tool', call: 'Tool calls'
+    rounds: 'VQA + multi-turn re-think, no TWI', call: 'Unnecessary grounding'
   };
   // what each ablated state switches off or highlights in the drawing
   var OFF = {
@@ -949,7 +952,7 @@
       var yi = clamp(I.t + I.h * 0.42, G.t + 16, G.b - 16);
       wire('ig', [[I.r, yi], [G.l - 1, yi]]);
       wire('qg', [[Q.r, Q.cy], [G.l - 1, Q.cy]]);
-      // the image also goes to the tool: a branch over the top of grounding
+      // the image also goes to focus: a branch over the top of grounding
       var xb = (I.r + G.l) / 2 - 1, yt = G.t - 22;
       wire('if', [[xb, yi], [xb, yt], [Fo.cx, yt], [Fo.cx, Fo.t - 1]], { tag: ['I', xb + 8, yt - 7], dot: true });
       var yc = CT.cy, xc = (G.r + Fo.l) / 2;

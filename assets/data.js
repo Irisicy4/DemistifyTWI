@@ -361,6 +361,12 @@ window.TWI_DATA = {
    "512": 13.25,
    "256": 7.28
   },
+  "gain_de_crops_8k": {
+   "4k": 1.99,
+   "1k": 9.05,
+   "512": 11.7,
+   "256": 8.83
+  },
   "call_rate": {
    "HRBench8K": [
     82.12,
@@ -415,6 +421,18 @@ window.TWI_DATA = {
     40.4,
     53.64,
     72.19
+   ],
+   "DeepEyes": [
+    52.98,
+    52.54,
+    61.81,
+    73.07
+   ],
+   "DeepEyes_off": [
+    44.15,
+    40.84,
+    52.76,
+    71.08
    ]
   },
   "sources": [
@@ -543,19 +561,19 @@ window.TWI_DATA = {
      -0.78
     ],
     "swap": [
-     2.04,
-     -0.54,
-     0.58,
-     1.39,
-     -2.74,
-     1.4,
-     -0.28,
-     -7.76,
-     -5.2,
-     -3.56,
+     2.48,
+     -0.24,
+     0.84,
+     1.43,
      -2.35,
-     -0.74,
-     -0.41
+     1.48,
+     -0.82,
+     -6.92,
+     -5.24,
+     -3.39,
+     -2.13,
+     -0.3,
+     -0.63
     ],
     "ground": [
      2.44,
@@ -574,12 +592,12 @@ window.TWI_DATA = {
     ],
     "general": {
      "full": -2.25,
-     "swap": -2.4,
+     "swap": -2.26,
      "ground": -2.36
     },
     "hires": {
      "full": 1.66,
-     "swap": 0.87,
+     "swap": 1.13,
      "ground": 1.02
     }
    },
@@ -630,19 +648,19 @@ window.TWI_DATA = {
   },
   "general_mean": {
    "full": -1.21,
-   "swap": -0.81,
+   "swap": -0.76,
    "ground": -0.47,
    "swap_range": [
-    -2.4,
+    -2.26,
     0.81
    ]
   },
   "hires_mean": {
    "full": 4.0,
-   "swap": 3.07,
+   "swap": 3.16,
    "ground": 2.77,
    "swap_range": [
-    0.87,
+    1.13,
     4.72
    ]
   }
@@ -705,11 +723,11 @@ window.TWI_DATA = {
       },
       {
        "kind": "background blacked out",
-       "v": 0.85
+       "v": 0.54
       },
       {
        "kind": "black image",
-       "v": -1.42
+       "v": -0.66
       }
      ],
      "direct_retrain": 2.25
@@ -748,13 +766,13 @@ window.TWI_DATA = {
     }
    ],
    "test_mean": 0.22,
-   "train_mean": 0.39,
+   "train_mean": 0.44,
    "test_range": [
     -1.79,
     2.0
    ],
    "train_range": [
-    -1.42,
+    -0.66,
     2.13
    ]
   },
@@ -815,11 +833,11 @@ window.TWI_DATA = {
       },
       {
        "kind": "background blacked out",
-       "v": -0.55
+       "v": -0.03
       },
       {
        "kind": "black image",
-       "v": -0.11
+       "v": 0.16
       }
      ],
      "direct_retrain": -1.66
@@ -850,7 +868,7 @@ window.TWI_DATA = {
     }
    ],
    "test_mean": -0.5,
-   "train_mean": -0.93,
+   "train_mean": -0.84,
    "test_range": [
     -1.4,
     0.03
@@ -879,7 +897,7 @@ window.TWI_DATA = {
    },
    {
     "key": "Base",
-    "label": "Base model, no tool",
+    "label": "Base model, without TWI",
     "crop": null,
     "input": 15.01,
     "bicubic": 17.71
@@ -894,7 +912,7 @@ window.TWI_DATA = {
    },
    {
     "key": "Base",
-    "label": "Base model, no tool",
+    "label": "Base model, without TWI",
     "before": 41.54,
     "after": 56.89
    }
@@ -937,21 +955,21 @@ window.TWI_DATA = {
     "framework": "Thyme SFT",
     "tool_use": 1.63,
     "acc_change": -0.48,
-    "detail": "1.43 against 0.88 tool calls per question"
+    "detail": "1.43 against 0.88 grounding steps per question"
    },
    {
-    "label": "Reduced input: tool questions",
+    "label": "Reduced input: grounded questions",
     "framework": "Thyme SFT",
     "tool_use": 0.71,
     "acc_change": -0.57,
-    "detail": "0.62 against 0.88 tool calls per question"
+    "detail": "0.62 against 0.88 grounding steps per question"
    },
    {
-    "label": "Tool questions, paired with a direct answer",
+    "label": "Grounded questions, paired with a direct answer",
     "framework": "Thyme SFT",
     "tool_use": 0.45,
     "acc_change": -1.26,
-    "detail": "0.32 against 0.70 tool calls per question"
+    "detail": "0.32 against 0.70 grounding steps per question"
    }
   ],
   "rl_call_rate": 0.62,
